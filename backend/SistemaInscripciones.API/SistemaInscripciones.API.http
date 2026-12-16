@@ -1,0 +1,6 @@
+@SistemaInscripciones.API_HostAddress = http://localhost:5143
+
+GET {{SistemaInscripciones.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
