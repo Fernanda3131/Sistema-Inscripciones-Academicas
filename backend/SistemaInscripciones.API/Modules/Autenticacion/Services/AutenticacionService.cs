@@ -4,20 +4,24 @@ using SistemaInscripciones.API.Data;
 using SistemaInscripciones.API.Modules.Autenticacion.DTOs;
 using SistemaInscripciones.API.Modules.Estudiantes;
 using SistemaInscripciones.API.Modules.Usuarios;
+using Microsoft.Data.SqlClient;
 
 namespace SistemaInscripciones.API.Modules.Autenticacion.Services;
 
 public class AutenticacionService : IAutenticacionService
 {
     private readonly ApplicationDbContext _context;
+    private readonly IJwtService _jwtService;
     private readonly IPasswordHasher<Usuario> _passwordHasher;
 
     public AutenticacionService(
         ApplicationDbContext context,
-        IPasswordHasher<Usuario> passwordHasher)
+        IPasswordHasher<Usuario> passwordHasher,
+        IJwtService jwtService)
     {
         _context = context;
         _passwordHasher = passwordHasher;
+        _jwtService = jwtService;
     }
 
     public async Task<RegistroEstudianteResponse> RegistrarEstudianteAsync(
@@ -30,14 +34,15 @@ public class AutenticacionService : IAutenticacionService
             .AnyAsync(u => u.Correo == correo);
 
         if (correoExiste)
-            throw new InvalidOperationException(
-                "El correo electrónico ya está registrado.");
+            throw new RegistroDuplicadoException(
+                "El correo electronico ya esta registrado"
+            );
 
         bool documentoExiste = await _context.Estudiantes
             .AnyAsync(e => e.Documento == documento);
 
         if (documentoExiste)
-            throw new InvalidOperationException(
+            throw new RegistroDuplicadoException(
                 "El documento ya está registrado.");
 
         var rolEstudiante = await _context.Roles
@@ -93,10 +98,60 @@ public class AutenticacionService : IAutenticacionService
                 Rol = rolEstudiante.Nombre
             };
         }
+        catch (DbUpdateException ex)
+        {
+            await transaction.RollbackAsync();
+
+            if (ex.GetBaseException() is SqlException sqlException &&
+                (sqlException.Number == 2601 ||
+                 sqlException.Number == 2627))
+            {
+                throw new RegistroDuplicadoException(
+                    "El correo o documento ya se encuentra registrado.");
+            }
+
+            throw;
+        }
         catch
         {
             await transaction.RollbackAsync();
             throw;
         }
+    }
+    public async Task<LoginResponse> IniciarSesionAsync(
+        LoginRequest request)
+    {
+        string correo = request.Correo.Trim().ToLowerInvariant();
+
+        var usuario = await _context.Usuarios
+        .Include(u => u.Rol)
+        .FirstOrDefaultAsync(u => u.Correo == correo);
+
+        if(usuario is null || !usuario.Activo)
+        {
+            throw new UnauthorizedAccessException(
+                "Correo o Contraseña incorrectos");
+        }
+
+        var resultado = _passwordHasher.VerifyHashedPassword(
+            usuario, usuario.ContrasenaHash, request.Contrasena
+        );
+
+        if ( resultado == PasswordVerificationResult.Failed)
+        {
+            throw new UnauthorizedAccessException(
+                "Correo o contraseña incorrectos"
+            );
+        }
+        string token = _jwtService.GenerarToken(
+            usuario, usuario.Rol.Nombre
+        );
+        return new LoginResponse
+        {
+            UsuarioId = usuario.UsuarioId,
+            Correo = usuario.Correo, 
+            Rol = usuario.Rol.Nombre,
+            Token = token
+        };
     }
 }

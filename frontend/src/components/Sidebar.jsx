@@ -1,0 +1,93 @@
+
+import { NavLink, useNavigate } from "react-router-dom";
+import {
+  LayoutDashboard,
+  BookOpen,
+  ClipboardList,
+  UserRound,
+  GraduationCap,
+  LogOut
+} from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+
+const menuItems = [
+  {
+    title: "Inicio",
+    path: "/estudiante",
+    icon: LayoutDashboard
+  },
+  {
+    title: "Materias",
+    path: "/estudiante/materias",
+    icon: BookOpen
+  },
+  {
+    title: "Mis inscripciones",
+    path: "/estudiante/inscripciones",
+    icon: ClipboardList
+  },
+  {
+    title: "Mi perfil",
+    path: "/estudiante/perfil",
+    icon: UserRound
+  }
+];
+
+function Sidebar() {
+    const navigate = useNavigate();
+    const { cerrarSesion } = useAuth();
+
+    const manejarCerrarSesion = () => {
+        cerrarSesion();
+        navigate("/login", { replace: true });
+    }
+  return (
+    <aside className="sidebar">
+      <div className="sidebar-brand">
+        <div className="brand-icon">
+          <GraduationCap size={25} />
+        </div>
+
+        <div>
+          <h2>EduSystem</h2>
+          <span>Portal académico</span>
+        </div>
+      </div>
+
+      <div className="sidebar-section">
+        <span className="sidebar-label">MENÚ PRINCIPAL</span>
+
+        <nav className="sidebar-nav">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === "/estudiante"}
+                className={({ isActive }) =>
+                  isActive ? "nav-link active" : "nav-link"
+                }
+              >
+                <Icon size={19} />
+                <span>{item.title}</span>
+              </NavLink>
+            );
+          })}
+        </nav>
+      </div>
+
+      <div className="sidebar-footer">
+        <button 
+        className="logout-button" type="button"
+        onClick={manejarCerrarSesion} >
+          <LogOut size={19} />
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
+    </aside>
+  );
+}
+
+export default Sidebar;

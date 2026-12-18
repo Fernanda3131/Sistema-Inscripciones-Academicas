@@ -1,0 +1,104 @@
+
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using System.Security.Claims;
+using SistemaInscripciones.API.Modules.Estudiantes.DTOs;
+using SistemaInscripciones.API.Modules.Estudiantes.Services;
+
+namespace SistemaInscripciones.API.Modules.Estudiantes;
+
+[ApiController]
+[Route("api/[controller]")]
+[Authorize(Policy = "SoloEstudiantes")]
+public class EstudiantesController : ControllerBase
+{
+    private readonly IEstudianteService _estudianteService;
+
+    public EstudiantesController(IEstudianteService estudianteService)
+    {
+        _estudianteService = estudianteService;
+    }
+
+    // Obtener el perfil del estudiante autenticado.
+    [HttpGet("mi-perfil")]
+    public async Task<IActionResult> ObtenerMiPerfil()
+    {
+        var identificador = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!int.TryParse(identificador, out int usuarioId))
+        {
+            return Unauthorized(new
+            {
+                mensaje = "No se pudo identificar al usuario."
+            });
+        }
+
+        var perfil = await _estudianteService
+            .ObtenerPerfilAsync(usuarioId);
+
+        if (perfil is null)
+        {
+            return NotFound(new
+            {
+                mensaje = "No se encontró el perfil del estudiante."
+            });
+        }
+
+        return Ok(perfil);
+    }
+
+    // Actualizar los datos personales y la fotografía del estudiante.
+    [HttpPut("mi-perfil")]
+    [Consumes("multipart/form-data")]
+    public async Task<IActionResult> ActualizarMiPerfil(
+        [FromForm] ActualizarPerfilRequest request)
+    {
+        var identificador = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!int.TryParse(identificador, out int usuarioId))
+        {
+            return Unauthorized(new
+            {
+                mensaje = "No se pudo identificar al usuario."
+            });
+        }
+
+        try
+        {
+            var perfil = await _estudianteService
+                .ActualizarPerfilAsync(usuarioId, request);
+
+            if (perfil is null)
+            {
+                return NotFound(new
+                {
+                    mensaje = "No se encontró el perfil del estudiante."
+                });
+            }
+
+            return Ok(new
+            {
+                mensaje = "Perfil actualizado correctamente.",
+                datos = perfil
+            });
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new
+            {
+                mensaje = ex.Message
+            });
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new
+            {
+                mensaje = ex.Message
+            });
+        }
+    }
+}

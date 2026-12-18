@@ -9,7 +9,7 @@ public class ProfesorConfiguration : IEntityTypeConfiguration<Profesor>
 {
     public void Configure(EntityTypeBuilder<Profesor> builder)
     {
-        builder.ToTable("Profesor");
+        builder.ToTable("Profesores");
         builder.HasKey(p => p.ProfesorId);
 
         builder.Property(p => p.Documento)

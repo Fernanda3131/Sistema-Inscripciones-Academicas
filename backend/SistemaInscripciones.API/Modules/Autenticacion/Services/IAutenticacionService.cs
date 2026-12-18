@@ -7,4 +7,8 @@ public interface IAutenticacionService
     Task<RegistroEstudianteResponse> RegistrarEstudianteAsync(
         RegistroEstudianteRequest request
     );
+
+   Task<LoginResponse> IniciarSesionAsync(
+        LoginRequest request
+    );
 }

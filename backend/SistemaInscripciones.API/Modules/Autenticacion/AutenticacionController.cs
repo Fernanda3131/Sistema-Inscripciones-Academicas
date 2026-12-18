@@ -32,11 +32,32 @@ public class AutenticacionController : ControllerBase
                 datos = resultado
             });
         }
-        catch (InvalidOperationException ex)
+        catch (RegistroDuplicadoException ex)
         {
-            return Conflict(new
+            return Conflict(new { mensaje = ex.Message });
+        }
+    }
+
+    [HttpPost("login")]
+    public async Task<IActionResult> IniciarSesion(
+        [FromBody] LoginRequest request)
+    {
+        try
+        {
+            var resultado = await _autenticacionService
+                .IniciarSesionAsync(request);
+
+            return Ok(new
             {
-                mensaje = ex.Message
+                mensaje = "Inicio de sesión exitoso.",
+                datos = resultado
+            });
+        }
+        catch (UnauthorizedAccessException)
+        {
+            return Unauthorized(new
+            {
+                mensaje = "Correo o contraseña incorrectos."
             });
         }
     }
