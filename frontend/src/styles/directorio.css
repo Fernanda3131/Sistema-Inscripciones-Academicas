@@ -1,0 +1,146 @@
+
+.directorio-container {
+  padding: 28px;
+}
+
+.directorio-header {
+  margin-bottom: 28px;
+}
+
+.directorio-header h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+}
+
+.directorio-header p {
+  color: #737373;
+  margin: 0;
+}
+
+.directorio-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.directorio-toolbar input {
+  width: 100%;
+  max-width: 420px;
+  padding: 12px 15px;
+  border: 1px solid #dcdcdc;
+  border-radius: 8px;
+  font-size: 14px;
+  outline: none;
+}
+
+.directorio-toolbar input:focus {
+  border-color: #555;
+}
+
+.directorio-toolbar span {
+  color: #737373;
+  font-size: 14px;
+}
+
+.directorio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.directorio-card {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px;
+  background: white;
+  border: 1px solid #e8e8e8;
+  border-radius: 12px;
+}
+
+.directorio-foto,
+.directorio-avatar {
+  width: 58px;
+  height: 58px;
+  min-width: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.directorio-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eeeeee;
+  color: #333;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.directorio-datos h3 {
+  margin: 0 0 6px;
+  font-size: 15px;
+}
+
+.directorio-datos span {
+  color: #777;
+  font-size: 13px;
+}
+
+.directorio-mensaje,
+.directorio-vacio {
+  padding: 35px;
+  text-align: center;
+  color: #737373;
+}
+
+.directorio-error {
+  padding: 20px;
+  color: #b42318;
+  background: #fef3f2;
+  border-radius: 8px;
+}
+
+.directorio-error button {
+  display: block;
+  margin-top: 12px;
+}
+
+.directorio-paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.directorio-paginacion button {
+  padding: 9px 16px;
+  border: 1px solid #ddd;
+  border-radius: 7px;
+  background: white;
+  cursor: pointer;
+}
+
+.directorio-paginacion button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .directorio-container {
+    padding: 18px;
+  }
+
+  .directorio-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .directorio-toolbar input {
+    max-width: none;
+    box-sizing: border-box;
+  }
+}

@@ -1,0 +1,54 @@
+
+/* Resumen de inscripciones */
+
+.inscripciones-resumen {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 18px 22px;
+  margin-bottom: 25px;
+  background: #ffffff;
+  border: 1px solid #e3e9ef;
+  border-radius: 12px;
+}
+
+.inscripciones-resumen-icono {
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #e6f4f2;
+  color: #168c83;
+  border-radius: 10px;
+}
+
+.inscripciones-resumen div:last-child {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.inscripciones-resumen span {
+  color: #68788a;
+  font-size: 13px;
+}
+
+.inscripciones-resumen strong {
+  color: #172d46;
+  font-size: 20px;
+}
+
+.inscripcion-fecha {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #68788a;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+.inscripcion-fecha svg {
+  flex-shrink: 0;
+  color: #168c83;
+}

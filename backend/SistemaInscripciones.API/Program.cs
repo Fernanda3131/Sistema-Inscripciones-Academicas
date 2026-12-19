@@ -1,34 +1,35 @@
 
-using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 
 using SistemaInscripciones.API.Data;
 using SistemaInscripciones.API.Modules.Usuarios;
-
-// Services
 using SistemaInscripciones.API.Modules.Autenticacion.Services;
 using SistemaInscripciones.API.Modules.Estudiantes;
 using SistemaInscripciones.API.Modules.Estudiantes.Services;
 using SistemaInscripciones.API.Modules.Inscripciones.Services;
 using SistemaInscripciones.API.Modules.Profesores.Services;
-using SistemaInscripciones.API.Modules.Materias.Services;
 using SistemaInscripciones.API.Modules.Materias;
+using SistemaInscripciones.API.Modules.Materias.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Configuración de logs: ocultar consultas SQL de Entity Framework.
+// =====================================================
+// CONFIGURACIÓN GENERAL
+// =====================================================
+
 builder.Logging.AddFilter(
     "Microsoft.EntityFrameworkCore.Database.Command",
     LogLevel.Warning
 );
 
-// Servicios de la API.
 builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 
-// Configuración de Swagger y JWT.
+// SWAGGER
+
 builder.Services.AddSwaggerGen(options =>
 {
     options.AddSecurityDefinition("Bearer",
@@ -50,7 +51,8 @@ builder.Services.AddSwaggerGen(options =>
         });
 });
 
-// Conexión a SQL Server.
+// BASE DE DATOS - SQL SERVER
+
 var connectionString = builder.Configuration
     .GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
@@ -61,7 +63,9 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(connectionString)
 );
 
-// Servicios de autenticación.
+// INYECCIÓN DE DEPENDENCIAS
+
+// Autenticación
 builder.Services.AddScoped<
     IPasswordHasher<Usuario>,
     PasswordHasher<Usuario>>();
@@ -72,25 +76,28 @@ builder.Services.AddScoped<
 
 builder.Services.AddScoped<IJwtService, JwtService>();
 
-// Servicio de estudiantes.
+// Estudiantes
 builder.Services.AddScoped<
     IEstudianteService,
     EstudianteService>();
 
-// Servicio de inscripciones.
+// Inscripciones
 builder.Services.AddScoped<
     IInscripcionService,
     InscripcionService>();
 
-// Servicio de profesores.
+// Profesores
 builder.Services.AddScoped<
     IProfesorService,
     ProfesorService>();
 
-// Servicio de materias
-builder.Services.AddScoped<IMateriaService, MateriaService>();
+// Materias
+builder.Services.AddScoped<
+    IMateriaService,
+    MateriaService>();
 
-// Configuración JWT.
+// AUTENTICACIÓN JWT
+
 var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException(
         "No se encontró la clave JWT.");
@@ -124,7 +131,6 @@ builder.Services.AddAuthentication(options =>
         ValidateLifetime = true,
 
         ValidateIssuerSigningKey = true,
-
         IssuerSigningKey = new SymmetricSecurityKey(
             Convert.FromBase64String(jwtKey)
         ),
@@ -133,7 +139,8 @@ builder.Services.AddAuthentication(options =>
     };
 });
 
-// Autorización por roles.
+// AUTORIZACIÓN POR ROLES
+
 builder.Services.AddAuthorization(options =>
 {
     options.AddPolicy("SoloEstudiantes", policy =>
@@ -146,7 +153,8 @@ builder.Services.AddAuthorization(options =>
         policy.RequireRole("Administrador"));
 });
 
-// Configuración CORS para React.
+// CORS - FRONTEND REACT
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("FrontendReact", policy =>
@@ -158,33 +166,35 @@ builder.Services.AddCors(options =>
     });
 });
 
-// Construcción de la aplicación.
+// CONSTRUCCIÓN DE LA APLICACIÓN
 var app = builder.Build();
 
-// Swagger.
+// SWAGGER
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();
     app.UseSwaggerUI();
 }
 
-// HTTPS está desactivado porque el proyecto usa HTTP local.
-// app.UseHttpsRedirection();
+// MIDDLEWARE
 
-// CORS antes de autenticación y autorización.
 app.UseCors("FrontendReact");
 
-app.UseAuthentication();
-
-app.UseAuthorization();
-
-// Archivos estáticos.
+// Publicación de archivos de wwwroot.
 app.UseStaticFiles();
 
-// Controladores.
+// Autenticación y autorización.
+app.UseAuthentication();
+app.UseAuthorization();
+
+// CONTROLADORES
+
 app.MapControllers();
 
-// Endpoint temporal para comprobar la conexión.
+
+// ENDPOINT TEMPORAL - CONEXIÓN SQL SERVER
+
 app.MapGet("/api/prueba/conexion", async (
     ApplicationDbContext context) =>
 {

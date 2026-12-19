@@ -6,8 +6,10 @@ import {
   ClipboardList,
   UserRound,
   GraduationCap,
+  UsersRound,
   LogOut
 } from "lucide-react";
+
 import { useAuth } from "../context/AuthContext";
 
 const menuItems = [
@@ -27,6 +29,11 @@ const menuItems = [
     icon: ClipboardList
   },
   {
+    title: "Directorio de estudiantes",
+    path: "/estudiante/directorio",
+    icon: UsersRound
+  },
+  {
     title: "Mi perfil",
     path: "/estudiante/perfil",
     icon: UserRound
@@ -34,13 +41,14 @@ const menuItems = [
 ];
 
 function Sidebar() {
-    const navigate = useNavigate();
-    const { cerrarSesion } = useAuth();
+  const navigate = useNavigate();
+  const { cerrarSesion } = useAuth();
 
-    const manejarCerrarSesion = () => {
-        cerrarSesion();
-        navigate("/login", { replace: true });
-    }
+  const manejarCerrarSesion = () => {
+    cerrarSesion();
+    navigate("/login", { replace: true });
+  };
+
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
@@ -79,9 +87,11 @@ function Sidebar() {
       </div>
 
       <div className="sidebar-footer">
-        <button 
-        className="logout-button" type="button"
-        onClick={manejarCerrarSesion} >
+        <button
+          className="logout-button"
+          type="button"
+          onClick={manejarCerrarSesion}
+        >
           <LogOut size={19} />
           <span>Cerrar sesión</span>
         </button>

@@ -49,7 +49,7 @@ public class EstudiantesController : ControllerBase
         return Ok(perfil);
     }
 
-    // Actualizar los datos personales y la fotografía del estudiante.
+    // Actualizar los datos personales y la fotografía.
     [HttpPut("mi-perfil")]
     [Consumes("multipart/form-data")]
     public async Task<IActionResult> ActualizarMiPerfil(
@@ -100,5 +100,42 @@ public class EstudiantesController : ControllerBase
                 mensaje = ex.Message
             });
         }
+    }
+
+    // Consultar el directorio de otros estudiantes.
+    [HttpGet]
+    public async Task<IActionResult> ObtenerDirectorio(
+        [FromQuery] int pagina = 1,
+        [FromQuery] int tamanoPagina = 10,
+        [FromQuery] string? busqueda = null)
+    {
+        var identificador = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        if (!int.TryParse(identificador, out int usuarioId))
+        {
+            return Unauthorized(new
+            {
+                mensaje = "No se pudo identificar al usuario."
+            });
+        }
+
+        if (pagina < 1 || tamanoPagina < 1 || tamanoPagina > 50)
+        {
+            return BadRequest(new
+            {
+                mensaje = "La página debe ser mayor que cero y el tamaño de página debe estar entre 1 y 50."
+            });
+        }
+
+        var resultado = await _estudianteService
+            .ObtenerDirectorioAsync(
+                usuarioId,
+                pagina,
+                tamanoPagina,
+                busqueda);
+
+        return Ok(resultado);
     }
 }

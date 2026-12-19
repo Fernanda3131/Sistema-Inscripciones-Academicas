@@ -1,3 +1,4 @@
+import { Await } from "react-router-dom";
 import api from "./api";
 
 // Consultar las inscripciones del estudiante autenticado
@@ -14,6 +15,13 @@ export const crearInscripcion = async (materiaId) => {
 
     return response.data;
 };
+
+export const obtenerCompaneros = async (materiaId) => {
+    const response = await api.get(
+        `/Inscripciones/${materiaId}/companeros`
+    );
+    return response.data;
+}
 
 // Cancelar una inscripción
 export const cancelarInscripcion = async (inscripcionId) => {

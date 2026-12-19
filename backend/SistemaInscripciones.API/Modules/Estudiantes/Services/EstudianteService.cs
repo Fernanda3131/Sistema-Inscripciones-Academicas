@@ -1,4 +1,3 @@
-
 using Microsoft.EntityFrameworkCore;
 using SistemaInscripciones.API.Data;
 using SistemaInscripciones.API.Modules.Estudiantes.DTOs;
@@ -20,7 +19,6 @@ public class EstudianteService : IEstudianteService
         _environment = environment;
     }
 
-    // Obtener el perfil del estudiante autenticado.
     public async Task<EstudiantePerfilResponse?> ObtenerPerfilAsync(
         int usuarioId)
     {
@@ -39,7 +37,6 @@ public class EstudianteService : IEstudianteService
             .FirstOrDefaultAsync();
     }
 
-    // Actualizar los datos personales y la fotografía del estudiante.
     public async Task<EstudiantePerfilResponse?> ActualizarPerfilAsync(
         int usuarioId,
         ActualizarPerfilRequest request)
@@ -50,9 +47,7 @@ public class EstudianteService : IEstudianteService
         if (estudiante is null)
             return null;
 
-        // Conservar la ruta de la fotografía anterior.
         string? fotoAnterior = estudiante.FotoUrl;
-
         string documento = request.Documento.Trim();
 
         bool documentoExiste = await _context.Estudiantes
@@ -69,7 +64,6 @@ public class EstudianteService : IEstudianteService
         string? nuevaFotoUrl = null;
         string? nuevaFotoRuta = null;
 
-        // Validar y guardar la fotografía si se recibió un archivo.
         if (request.Foto is not null)
         {
             var foto = request.Foto;
@@ -91,7 +85,6 @@ public class EstudianteService : IEstudianteService
                     "Solo se permiten fotografías JPG, JPEG o PNG.");
             }
 
-            // Comprobar la firma real del archivo.
             byte[] firma = new byte[8];
 
             await using (var stream = foto.OpenReadStream())
@@ -126,18 +119,12 @@ public class EstudianteService : IEstudianteService
                 _environment.WebRootPath ??
                 Path.Combine(_environment.ContentRootPath, "wwwroot"),
                 "uploads",
-                "estudiantes"
-            );
+                "estudiantes");
 
             Directory.CreateDirectory(carpetaFotos);
 
             string nombreArchivo = $"{Guid.NewGuid():N}{extension}";
-
-            nuevaFotoRuta = Path.Combine(
-                carpetaFotos,
-                nombreArchivo
-            );
-
+            nuevaFotoRuta = Path.Combine(carpetaFotos, nombreArchivo);
             nuevaFotoUrl = $"/uploads/estudiantes/{nombreArchivo}";
 
             try
@@ -145,11 +132,9 @@ public class EstudianteService : IEstudianteService
                 await using var archivo = new FileStream(
                     nuevaFotoRuta,
                     FileMode.CreateNew,
-                    FileAccess.Write
-                );
+                    FileAccess.Write);
 
                 await foto.CopyToAsync(archivo);
-
                 estudiante.FotoUrl = nuevaFotoUrl;
             }
             catch
@@ -161,7 +146,6 @@ public class EstudianteService : IEstudianteService
             }
         }
 
-        // Actualizar los datos personales del estudiante.
         estudiante.Documento = documento;
         estudiante.Nombres = request.Nombres.Trim();
         estudiante.Apellidos = request.Apellidos.Trim();
@@ -172,7 +156,6 @@ public class EstudianteService : IEstudianteService
         }
         catch
         {
-            // Si falla SQL Server, eliminar la fotografía nueva.
             if (nuevaFotoRuta is not null &&
                 File.Exists(nuevaFotoRuta))
             {
@@ -182,7 +165,6 @@ public class EstudianteService : IEstudianteService
             throw;
         }
 
-        // Eliminar la fotografía anterior después de guardar la nueva.
         if (nuevaFotoUrl is not null)
         {
             EliminarFotoAnterior(fotoAnterior);
@@ -191,7 +173,60 @@ public class EstudianteService : IEstudianteService
         return await ObtenerPerfilAsync(usuarioId);
     }
 
-    // Eliminar únicamente fotografías almacenadas en nuestra carpeta.
+    public async Task<EstudianteDirectorioPaginadoResponse> ObtenerDirectorioAsync(
+        int usuarioId,
+        int pagina,
+        int tamanoPagina,
+        string? busqueda)
+    {
+        if (pagina < 1)
+            throw new ArgumentOutOfRangeException(nameof(pagina));
+
+        if (tamanoPagina < 1 || tamanoPagina > 50)
+            throw new ArgumentOutOfRangeException(nameof(tamanoPagina));
+
+        var consulta = _context.Estudiantes
+            .AsNoTracking()
+            .Where(e =>
+                e.UsuarioId != usuarioId &&
+                e.Usuario.Activo);
+
+        if (!string.IsNullOrWhiteSpace(busqueda))
+        {
+            string termino = busqueda.Trim();
+
+            consulta = consulta.Where(e =>
+                e.Nombres.Contains(termino) ||
+                e.Apellidos.Contains(termino));
+        }
+
+        int totalRegistros = await consulta.CountAsync();
+
+        var estudiantes = await consulta
+            .OrderBy(e => e.Nombres)
+            .ThenBy(e => e.Apellidos)
+            .Skip((pagina - 1) * tamanoPagina)
+            .Take(tamanoPagina)
+            .Select(e => new EstudianteDirectorioResponse
+            {
+                EstudianteId = e.EstudianteId,
+                Nombres = e.Nombres,
+                Apellidos = e.Apellidos,
+                FotoUrl = e.FotoUrl
+            })
+            .ToListAsync();
+
+        return new EstudianteDirectorioPaginadoResponse
+        {
+            Estudiantes = estudiantes,
+            TotalRegistros = totalRegistros,
+            Pagina = pagina,
+            TamanoPagina = tamanoPagina,
+            TotalPaginas = (int)Math.Ceiling(
+                totalRegistros / (double)tamanoPagina)
+        };
+    }
+
     private void EliminarFotoAnterior(string? fotoUrl)
     {
         if (string.IsNullOrWhiteSpace(fotoUrl))
@@ -206,13 +241,9 @@ public class EstudianteService : IEstudianteService
             _environment.WebRootPath ??
             Path.Combine(_environment.ContentRootPath, "wwwroot"),
             "uploads",
-            "estudiantes"
-        );
+            "estudiantes");
 
-        string rutaAnterior = Path.Combine(
-            carpetaFotos,
-            nombreArchivo
-        );
+        string rutaAnterior = Path.Combine(carpetaFotos, nombreArchivo);
 
         if (File.Exists(rutaAnterior))
             File.Delete(rutaAnterior);

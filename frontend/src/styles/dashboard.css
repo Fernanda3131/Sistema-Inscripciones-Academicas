@@ -535,3 +535,427 @@
   align-items: center;
   gap: 7px;
 }
+
+.materia-accion {
+  margin-top: 18px;
+}
+
+.btn-inscripcion {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #168c83;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.btn-inscripcion:hover:not(:disabled) {
+  background: #11736c;
+}
+
+.btn-inscripcion:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.btn-inscrito {
+  background: #e5f4ef;
+  color: #16805e;
+  cursor: default;
+  opacity: 1 !important;
+}
+
+.inscripcion-alerta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  margin: 16px 0;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.inscripcion-alerta p {
+  margin: 0;
+}
+
+.inscripcion-exito {
+  background: #e5f4ef;
+  color: #176b50;
+}
+
+.inscripcion-error {
+  background: #fdecec;
+  color: #b42318;
+}
+
+/* ==========================================
+   PERFIL DEL ESTUDIANTE
+========================================== */
+
+.perfil-section {
+  width: 100%;
+}
+
+.perfil-card {
+  background: #ffffff;
+  border: 1px solid #e3e9ef;
+  border-radius: 14px;
+  padding: 28px;
+  box-shadow: 0 3px 12px rgba(23, 45, 70, 0.04);
+}
+
+.perfil-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 28px;
+}
+
+.perfil-card-header h3 {
+  color: #172d46;
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+
+.perfil-card-header p {
+  color: #8793a3;
+  font-size: 12px;
+}
+
+.perfil-btn-editar,
+.perfil-btn-foto,
+.perfil-btn-guardar,
+.perfil-btn-cancelar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.perfil-btn-editar {
+  padding: 10px 15px;
+  color: #168c83;
+  background: #e6f4f2;
+  border: 1px solid #d3ebe6;
+}
+
+.perfil-btn-editar:hover {
+  background: #d7eeea;
+}
+
+/* Fotografía */
+
+.perfil-fotografia {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 10px 0 25px;
+}
+
+.perfil-avatar {
+  width: 105px;
+  height: 105px;
+  min-width: 105px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #e6f4f2;
+  color: #168c83;
+  border: 4px solid #f0f5f7;
+}
+
+.perfil-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.perfil-foto-info h4 {
+  color: #172d46;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.perfil-foto-info p {
+  color: #8793a3;
+  font-size: 12px;
+  margin-bottom: 12px;
+}
+
+.perfil-btn-foto {
+  padding: 9px 13px;
+  color: #168c83;
+  background: #e6f4f2;
+  border: 1px solid #d3ebe6;
+}
+
+.perfil-btn-foto:hover {
+  background: #d7eeea;
+}
+
+.perfil-btn-foto input {
+  display: none;
+}
+
+.perfil-divider {
+  height: 1px;
+  background: #edf0f4;
+  margin: 5px 0 25px;
+}
+
+/* Formulario */
+
+.perfil-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 23px;
+}
+
+.perfil-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+
+.perfil-campo label {
+  color: #34465c;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.perfil-input-contenedor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 13px;
+  background: #ffffff;
+  border: 1px solid #dce3eb;
+  border-radius: 9px;
+  box-sizing: border-box;
+  color: #168c83;
+  transition: border-color 0.2s ease;
+}
+
+.perfil-input-contenedor:focus-within {
+  border-color: #168c83;
+  box-shadow: 0 0 0 3px rgba(22, 140, 131, 0.08);
+}
+
+.perfil-input-contenedor svg {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  flex-shrink: 0;
+}
+
+.perfil-input-contenedor input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #26364a;
+  font-size: 13px;
+}
+
+.perfil-input-contenedor input:disabled {
+  color: #64748b;
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.perfil-input-bloqueado {
+  background: #f5f7fa;
+}
+
+.perfil-campo small {
+  color: #8793a3;
+  font-size: 11px;
+}
+
+/* Botones */
+
+.perfil-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 30px;
+  padding-top: 22px;
+  border-top: 1px solid #edf0f4;
+}
+
+.perfil-btn-cancelar {
+  padding: 11px 19px;
+  color: #526176;
+  background: #ffffff;
+  border: 1px solid #dce3eb;
+}
+
+.perfil-btn-cancelar:hover {
+  background: #f5f7fa;
+}
+
+.perfil-btn-guardar {
+  padding: 11px 19px;
+  color: #ffffff;
+  background: #168c83;
+  border: 1px solid #168c83;
+}
+
+.perfil-btn-guardar:hover:not(:disabled) {
+  background: #11736c;
+}
+
+.perfil-btn-guardar:disabled,
+.perfil-btn-cancelar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Mensajes */
+
+.perfil-alerta {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 13px 16px;
+  margin-bottom: 18px;
+  border-radius: 9px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.perfil-alerta svg {
+  width: 19px;
+  height: 19px;
+  min-width: 19px;
+  flex-shrink: 0;
+}
+
+.perfil-alerta-exito {
+  background: #e5f5ef;
+  color: #176b50;
+}
+
+.perfil-alerta-error {
+  background: #fdecec;
+  color: #b42318;
+}
+
+.perfil-estado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 250px;
+  color: #68788a;
+  font-size: 14px;
+}
+
+.perfil-error {
+  padding: 25px;
+  background: #ffffff;
+  border-radius: 12px;
+  color: #b42318;
+}
+
+.perfil-error button {
+  margin-top: 15px;
+  padding: 9px 16px;
+  background: #168c83;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+}
+
+.perfil-spinner {
+  animation: perfil-girar 1s linear infinite;
+}
+
+@keyframes perfil-girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+
+@media (max-width: 760px) {
+  .perfil-card {
+    padding: 20px;
+  }
+
+  .perfil-form-grid {
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  .perfil-card-header {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .perfil-card {
+    padding: 16px;
+  }
+
+  .perfil-fotografia {
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .perfil-avatar {
+    width: 78px;
+    height: 78px;
+    min-width: 78px;
+  }
+
+  .perfil-foto-info h4 {
+    font-size: 13px;
+  }
+
+  .perfil-foto-info p {
+    line-height: 1.5;
+  }
+
+  .perfil-btn-foto {
+    font-size: 11px;
+    padding: 8px 10px;
+  }
+
+  .perfil-card-header {
+    flex-direction: column;
+  }
+
+  .perfil-acciones {
+    flex-direction: column-reverse;
+  }
+
+  .perfil-btn-guardar,
+  .perfil-btn-cancelar {
+    width: 100%;
+  }
+}
