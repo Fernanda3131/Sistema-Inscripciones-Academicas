@@ -5,9 +5,9 @@
 *.suo
 *.userosscache
 *.sln.docstates
+# ignorar
 /GenerarHashAdmin/
 /wwwroot/
-
 # --- .NET / C# ---
 **/bin/
 **/obj/
