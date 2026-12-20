@@ -1,17 +1,16 @@
 
 import api from "./api";
 
+// Consultar todas las materias.
 export const obtenerMaterias = async () => {
-  const response = await api.get("/Materias");
+  const respuesta = await api.get("/Materias");
 
-  if (!Array.isArray(response.data)) {
-    throw new Error("La respuesta de materias no es un arreglo.");
-  }
-
-  return response.data;
+  return respuesta.data;
 };
 
+// Consultar una materia por su identificador.
 export const obtenerMateriaPorId = async (materiaId) => {
-  const response = await api.get(`/Materias/${materiaId}`);
-  return response.data;
+  const respuesta = await api.get(`/Materias/${materiaId}`);
+
+  return respuesta.data;
 };

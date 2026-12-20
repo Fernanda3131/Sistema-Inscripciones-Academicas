@@ -25,6 +25,7 @@ function DirectorioEstudiantes() {
   const [busqueda, setBusqueda] = useState("");
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [intentos, setIntentos] = useState(0);
 
   useEffect(() => {
     let componenteActivo = true;
@@ -42,15 +43,37 @@ function DirectorioEstudiantes() {
 
         if (!componenteActivo) return;
 
-        setEstudiantes(respuesta.estudiantes || []);
-        setTotalPaginas(respuesta.totalPaginas || 0);
-        setTotalRegistros(respuesta.totalRegistros || 0);
-      } catch (error) {
+        if (respuesta?.exito === false) {
+          throw new Error(
+            respuesta.mensaje ||
+              "No fue posible cargar el directorio de estudiantes."
+          );
+        }
+
+        const datos = respuesta?.datos;
+
+        if (!datos || !Array.isArray(datos.estudiantes)) {
+          throw new Error(
+            "La respuesta del directorio no tiene un formato válido."
+          );
+        }
+
+        setEstudiantes(datos.estudiantes);
+        setTotalPaginas(datos.totalPaginas ?? 0);
+        setTotalRegistros(datos.totalRegistros ?? 0);
+      } catch (err) {
         if (!componenteActivo) return;
 
+        console.error("Error al cargar el directorio:", err);
+
+        setEstudiantes([]);
+        setTotalPaginas(0);
+        setTotalRegistros(0);
+
         setError(
-          error.response?.data?.mensaje ||
-          "No fue posible cargar el directorio de estudiantes."
+          err.response?.data?.mensaje ||
+            err.message ||
+            "No fue posible cargar el directorio de estudiantes."
         );
       } finally {
         if (componenteActivo) {
@@ -64,11 +87,15 @@ function DirectorioEstudiantes() {
     return () => {
       componenteActivo = false;
     };
-  }, [pagina, busqueda]);
+  }, [pagina, busqueda, intentos]);
 
   const manejarBusqueda = (event) => {
     setBusqueda(event.target.value);
     setPagina(1);
+  };
+
+  const reintentarCarga = () => {
+    setIntentos((actuales) => actuales + 1);
   };
 
   return (
@@ -104,7 +131,7 @@ function DirectorioEstudiantes() {
         {!cargando && error && (
           <div className="directorio-error">
             {error}
-            <button onClick={() => setPagina((actual) => actual)}>
+            <button type="button" onClick={reintentarCarga}>
               Reintentar
             </button>
           </div>

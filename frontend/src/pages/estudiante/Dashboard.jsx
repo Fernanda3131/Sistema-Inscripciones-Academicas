@@ -17,37 +17,64 @@ function Dashboard() {
   const [inscripciones, setInscripciones] = useState([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
+  const [intentos, setIntentos] = useState(0);
 
   useEffect(() => {
+    let componenteActivo = true;
+
     const cargarInscripciones = async () => {
       try {
         setCargando(true);
         setError("");
 
-        const datos = await obtenerMisInscripciones();
+        const respuesta = await obtenerMisInscripciones();
 
-        if (!Array.isArray(datos)) {
-          throw new Error("La respuesta del servidor no tiene el formato esperado.");
+        if (respuesta?.exito === false) {
+          throw new Error(
+            respuesta.mensaje ||
+              "No fue posible cargar tus inscripciones."
+          );
         }
 
-        setInscripciones(datos);
-      } catch (error) {
-        console.error("Error al cargar inscripciones:", error);
-        setError(
-          "No fue posible cargar tus inscripciones. Intenta nuevamente."
-        );
+        const datos = respuesta?.datos;
+
+        if (!Array.isArray(datos)) {
+          throw new Error(
+            "La respuesta del servidor no tiene el formato esperado."
+          );
+        }
+
+        if (componenteActivo) {
+          setInscripciones(datos);
+        }
+      } catch (err) {
+        console.error("Error al cargar inscripciones:", err);
+
+        if (componenteActivo) {
+          setError(
+            err.response?.data?.mensaje ||
+              err.message ||
+              "No fue posible cargar tus inscripciones. Intenta nuevamente."
+          );
+        }
       } finally {
-        setCargando(false);
+        if (componenteActivo) {
+          setCargando(false);
+        }
       }
     };
 
     cargarInscripciones();
-  }, []);
+
+    return () => {
+      componenteActivo = false;
+    };
+  }, [intentos]);
 
   const totalMaterias = inscripciones.length;
 
   const totalCreditos = inscripciones.reduce(
-    (total, materia) => total + materia.creditos,
+    (total, materia) => total + (Number(materia.creditos) || 0),
     0
   );
 
@@ -122,7 +149,7 @@ function Dashboard() {
             <p>{error}</p>
             <button
               type="button"
-              onClick={() => window.location.reload()}
+              onClick={() => setIntentos((actuales) => actuales + 1)}
             >
               Reintentar
             </button>
@@ -173,7 +200,9 @@ function Dashboard() {
 
                   <span>
                     <Clock size={16} />
-                    {new Date(materia.fechaInscripcion).toLocaleDateString("es-CO")}
+                    {materia.fechaInscripcion
+                      ? new Date(materia.fechaInscripcion).toLocaleDateString("es-CO")
+                      : "Fecha no disponible"}
                   </span>
                 </div>
               </article>

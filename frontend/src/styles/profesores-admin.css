@@ -1,0 +1,787 @@
+
+/* ========================================
+   CONTENEDOR PRINCIPAL
+======================================== */
+
+.profesores-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    color: var(--text-primary, #26364a);
+}
+
+.profesores-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+}
+
+.profesores-admin-eyebrow {
+    color: #4f46e5;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.profesores-admin-header h1 {
+    margin: 10px 0;
+    font-size: 28px;
+}
+
+.profesores-admin-header p,
+.profesores-admin-toolbar p {
+    color: var(--text-secondary, #6b7280);
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* ========================================
+   CONTADOR
+======================================== */
+
+.profesores-admin-total {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    color: #4f46e5;
+    background: #eef2ff;
+    border-radius: 12px;
+}
+
+.profesores-admin-total strong,
+.profesores-admin-total span {
+    display: block;
+}
+
+.profesores-admin-total strong {
+    font-size: 22px;
+}
+
+.profesores-admin-total span {
+    margin-top: 3px;
+    font-size: 12px;
+}
+
+/* ========================================
+   BOTÓN PRINCIPAL
+======================================== */
+
+.profesores-admin-create-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 9px;
+    padding: 12px 18px;
+    color: #ffffff;
+    background: #4f46e5;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.profesores-admin-create-button:hover {
+    background: #4338ca;
+}
+
+.profesores-admin-create-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   PANEL Y BARRA DE HERRAMIENTAS
+======================================== */
+
+.profesores-admin-panel {
+    padding: 24px;
+    background: var(--card-background, #ffffff);
+    border: 1px solid var(--border-color, #e5e7eb);
+    border-radius: 14px;
+}
+
+.profesores-admin-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 24px;
+}
+
+.profesores-admin-toolbar h2 {
+    margin-bottom: 6px;
+    font-size: 19px;
+}
+
+.profesores-admin-search {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: min(100%, 360px);
+    padding: 11px 14px;
+    color: #6b7280;
+    background: #f9fafb;
+    border: 1px solid #e5e7eb;
+    border-radius: 9px;
+}
+
+.profesores-admin-search input {
+    width: 100%;
+    min-width: 0;
+    color: #26364a;
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 13px;
+}
+
+.profesores-admin-search:focus-within {
+    border-color: #818cf8;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+}
+
+/* ========================================
+   TABLA
+======================================== */
+
+.profesores-admin-table-container {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.profesores-admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.profesores-admin-table th {
+    padding: 15px 12px;
+    color: #6b7280;
+    background: #f9fafb;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.profesores-admin-table td {
+    padding: 16px 12px;
+    border-bottom: 1px solid #eef0f3;
+    font-size: 13px;
+}
+
+.profesores-admin-table tbody tr:hover {
+    background: #fafbff;
+}
+
+/* ========================================
+   NOMBRE Y AVATAR
+======================================== */
+
+.professor-name {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.professor-name strong {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.professor-avatar,
+.professor-detail-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    color: #4f46e5;
+    background: #eef2ff;
+    font-weight: 700;
+    border-radius: 50%;
+}
+
+.professor-avatar {
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+}
+
+/* ========================================
+   ESTADOS
+======================================== */
+
+.professor-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.professor-status.active {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.professor-status.inactive {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+/* ========================================
+   ACCIONES DE LA TABLA
+======================================== */
+
+.professor-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.professor-action {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: filter 0.2s;
+}
+
+.professor-action.view {
+    color: #4f46e5;
+    background: #eef2ff;
+}
+
+.professor-action.edit {
+    color: #4f46e5;
+    background: #eef2ff;
+}
+
+.professor-action.activate {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.professor-action.deactivate {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.professor-action:hover {
+    filter: brightness(0.96);
+}
+
+.professor-action:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   CARGA Y MENSAJES DE TABLA
+======================================== */
+
+.professors-table-feedback {
+    height: 150px;
+    text-align: center;
+    color: #6b7280;
+}
+
+.professors-loading-icon {
+    display: inline-block;
+    vertical-align: middle;
+    margin-right: 9px;
+    animation: professors-spin 1s linear infinite;
+}
+
+@keyframes professors-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* ========================================
+   MENSAJES
+======================================== */
+
+.profesores-admin-message {
+    margin-bottom: 18px;
+    padding: 12px 15px;
+    border-radius: 8px;
+    font-size: 13px;
+}
+
+.profesores-admin-message.success {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.profesores-admin-message.error {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+/* ========================================
+   MODALES GENERALES
+======================================== */
+
+.professor-modal-overlay,
+.professor-confirm-overlay {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.professor-modal-overlay {
+    z-index: 1000;
+}
+
+.professor-confirm-overlay {
+    z-index: 1100;
+    backdrop-filter: blur(3px);
+}
+
+.professor-modal {
+    width: 100%;
+    max-width: 520px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: #ffffff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+}
+
+.professor-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 22px;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.professor-modal-header h2 {
+    margin-bottom: 6px;
+    font-size: 18px;
+}
+
+.professor-modal-header p {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.professor-modal-header button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    color: #6b7280;
+    background: #f3f4f6;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+/* ========================================
+   MODAL DE DETALLE
+======================================== */
+
+.professor-modal-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 28px;
+}
+
+.professor-detail-avatar {
+    width: 68px;
+    height: 68px;
+    margin-bottom: 14px;
+    font-size: 25px;
+}
+
+.professor-modal-content h3 {
+    margin-bottom: 10px;
+    font-size: 19px;
+    text-align: center;
+}
+
+.professor-detail-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    margin-top: 28px;
+}
+
+.professor-detail-grid div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 0;
+}
+
+.professor-detail-grid span {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.professor-detail-grid strong {
+    overflow-wrap: anywhere;
+    color: #26364a;
+    font-size: 13px;
+}
+
+.professor-detail-description {
+    grid-column: 1 / -1;
+}
+
+.professor-detail-description p {
+    color: #26364a;
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+}
+
+.professor-detail-status-button {
+    width: 100%;
+    margin-top: 28px;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.professor-detail-status-button.activate {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.professor-detail-status-button.deactivate {
+    color: #991b1b;
+    background: #fee2e2;
+}
+
+.professor-detail-status-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   MODAL DE CREACIÓN Y EDICIÓN
+======================================== */
+
+.professor-form-modal {
+    max-width: 560px;
+}
+
+.professor-form {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 25px 30px 30px;
+}
+
+.professor-form-field {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.professor-form-field label {
+    color: #374151;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.professor-form-field input,
+.professor-form-field textarea {
+    width: 100%;
+    padding: 11px 13px;
+    color: #26364a;
+    background: #ffffff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.professor-form-field textarea {
+    min-height: 100px;
+    resize: vertical;
+}
+
+.professor-form-field input:focus,
+.professor-form-field textarea:focus {
+    border-color: #4f46e5;
+    box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+}
+
+.professor-form-field input:disabled,
+.professor-form-field textarea:disabled {
+    background: #f9fafb;
+    cursor: not-allowed;
+}
+
+.professor-form-field small {
+    color: #6b7280;
+    font-size: 11px;
+}
+
+.professor-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 10px;
+}
+
+.professor-form-actions button {
+    min-width: 130px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.professor-form-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.professor-form-cancel {
+    color: #4b5563;
+    background: #f3f4f6;
+}
+
+.professor-form-submit {
+    color: #ffffff;
+    background: #4f46e5;
+}
+
+.professor-form-submit:hover {
+    background: #4338ca;
+}
+
+/* ========================================
+   MODAL DE CONFIRMACIÓN Y RESULTADO
+======================================== */
+
+.professor-confirm-modal {
+    width: 100%;
+    max-width: 430px;
+    padding: 30px;
+    background: #ffffff;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.18);
+    animation: professor-modal-appear 0.2s ease;
+}
+
+.professor-confirm-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 18px;
+    color: #4f46e5;
+    background: #eef2ff;
+    border-radius: 50%;
+}
+
+.professor-confirm-icon.success {
+    color: #15803d;
+    background: #dcfce7;
+}
+
+.professor-confirm-icon.error {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.professor-confirm-modal h2 {
+    margin-bottom: 12px;
+    color: #26364a;
+    font-size: 20px;
+}
+
+.professor-confirm-modal p {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.professor-confirm-modal p strong {
+    color: #26364a;
+}
+
+.professor-confirm-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 26px;
+}
+
+.professor-confirm-actions button {
+    min-width: 125px;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+}
+
+.professor-confirm-actions button:hover {
+    transform: translateY(-1px);
+}
+
+.professor-confirm-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.professor-confirm-cancel {
+    color: #4b5563;
+    background: #f3f4f6;
+}
+
+.professor-confirm-primary {
+    color: #ffffff;
+    background: #4f46e5;
+}
+
+.professor-confirm-danger {
+    color: #ffffff;
+    background: #dc2626;
+}
+
+.professor-confirm-cancel:hover {
+    background: #e5e7eb;
+}
+
+.professor-confirm-primary:hover {
+    background: #4338ca;
+}
+
+.professor-confirm-danger:hover {
+    background: #b91c1c;
+}
+
+@keyframes professor-modal-appear {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* ========================================
+   ESTADO DE CARGA DE MODALES
+======================================== */
+
+.professor-modal-loading {
+    padding: 50px 20px;
+    color: #6b7280;
+    text-align: center;
+    font-size: 13px;
+}
+
+/* ========================================
+   RESPONSIVE
+======================================== */
+
+@media (max-width: 768px) {
+    .profesores-admin-header,
+    .profesores-admin-toolbar {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .profesores-admin-total {
+        width: fit-content;
+    }
+
+    .profesores-admin-search {
+        width: 100%;
+    }
+
+    .profesores-admin-panel {
+        padding: 16px;
+    }
+
+    .profesores-admin-header h1 {
+        font-size: 23px;
+    }
+
+    .professor-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .professor-detail-description {
+        grid-column: auto;
+    }
+}
+
+@media (max-width: 480px) {
+    .professor-form {
+        padding: 20px;
+    }
+
+    .professor-form-actions {
+        flex-direction: column-reverse;
+    }
+
+    .professor-form-actions button {
+        width: 100%;
+    }
+
+    .professor-confirm-modal {
+        padding: 24px 18px;
+    }
+
+    .professor-confirm-actions {
+        flex-direction: column-reverse;
+    }
+
+    .professor-confirm-actions button {
+        width: 100%;
+    }
+}
+.profesores-admin-message button {
+    margin-left: 10px;
+    padding: 5px 10px;
+    color: #991b1b;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.profesores-admin-results {
+    margin-top: 18px;
+    color: #6b7280;
+    font-size: 12px;
+}

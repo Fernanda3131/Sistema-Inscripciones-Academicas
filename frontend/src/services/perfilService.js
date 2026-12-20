@@ -1,13 +1,14 @@
+
 import api from "./api";
 
-// Consultar perfil del estudiante autenticado
+// Consultar el perfil del estudiante autenticado.
 export const obtenerMiPerfil = async () => {
-  const response = await api.get("/Estudiantes/mi-perfil");
-  return response.data;
+  const respuesta = await api.get("/Estudiantes/mi-perfil");
+
+  return respuesta.data;
 };
 
-// Actualizar datos personales y fotografía
-
+// Actualizar los datos personales y la fotografía.
 export const actualizarMiPerfil = async (datos) => {
   const formData = new FormData();
 
@@ -19,10 +20,10 @@ export const actualizarMiPerfil = async (datos) => {
     formData.append("Foto", datos.foto);
   }
 
-  const response = await api.put(
+  const respuesta = await api.put(
     "/Estudiantes/mi-perfil",
     formData
   );
 
-  return response.data;
+  return respuesta.data;
 };

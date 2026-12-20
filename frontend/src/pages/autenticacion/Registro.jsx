@@ -1,5 +1,5 @@
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   GraduationCap,
@@ -14,6 +14,7 @@ import { registrarEstudiante } from "../../services/authService";
 
 function Registro() {
   const navigate = useNavigate();
+  const temporizadorRef = useRef(null);
 
   const [formulario, setFormulario] = useState({
     correo: "",
@@ -27,6 +28,14 @@ function Registro() {
   const [exito, setExito] = useState("");
   const [cargando, setCargando] = useState(false);
 
+  useEffect(() => {
+    return () => {
+      if (temporizadorRef.current) {
+        clearTimeout(temporizadorRef.current);
+      }
+    };
+  }, []);
+
   const manejarCambio = (e) => {
     const { name, value } = e.target;
 
@@ -36,8 +45,57 @@ function Registro() {
     }));
   };
 
+  const validarFormulario = (datos) => {
+    if (
+      !datos.correo ||
+      !datos.contrasena ||
+      !datos.documento ||
+      !datos.nombres ||
+      !datos.apellidos
+    ) {
+      return "Todos los campos son obligatorios.";
+    }
+
+    if (datos.contrasena.length < 8) {
+      return "La contraseña debe tener al menos 8 caracteres.";
+    }
+
+    if (datos.documento.length > 30) {
+      return "El documento no puede superar los 30 caracteres.";
+    }
+
+    if (datos.nombres.length > 100 || datos.apellidos.length > 100) {
+      return "Los nombres y apellidos no pueden superar los 100 caracteres.";
+    }
+
+    if (datos.correo.length > 150) {
+      return "El correo no puede superar los 150 caracteres.";
+    }
+
+    return "";
+  };
+
+  const obtenerMensajeError = (err) => {
+    const respuesta = err.response?.data;
+
+    if (respuesta?.errors) {
+      const primerError = Object.values(respuesta.errors).flat()[0];
+
+      if (primerError) return primerError;
+    }
+
+    return (
+      respuesta?.mensaje ||
+      respuesta?.title ||
+      err.message ||
+      "No fue posible registrar la cuenta."
+    );
+  };
+
   const manejarEnvio = async (e) => {
     e.preventDefault();
+
+    if (cargando || exito) return;
 
     setError("");
     setExito("");
@@ -50,34 +108,10 @@ function Registro() {
       apellidos: formulario.apellidos.trim()
     };
 
-    if (
-      !datos.correo ||
-      !datos.contrasena ||
-      !datos.documento ||
-      !datos.nombres ||
-      !datos.apellidos
-    ) {
-      setError("Todos los campos son obligatorios.");
-      return;
-    }
+    const mensajeValidacion = validarFormulario(datos);
 
-    if (datos.contrasena.length < 8) {
-      setError("La contraseña debe tener al menos 8 caracteres.");
-      return;
-    }
-
-    if (datos.documento.length > 30) {
-      setError("El documento no puede superar los 30 caracteres.");
-      return;
-    }
-
-    if (datos.nombres.length > 100 || datos.apellidos.length > 100) {
-      setError("Los nombres y apellidos no pueden superar los 100 caracteres.");
-      return;
-    }
-
-    if (datos.correo.length > 150) {
-      setError("El correo no puede superar los 150 caracteres.");
+    if (mensajeValidacion) {
+      setError(mensajeValidacion);
       return;
     }
 
@@ -86,8 +120,18 @@ function Registro() {
 
       const respuesta = await registrarEstudiante(datos);
 
+      if (respuesta?.exito === false) {
+        throw new Error(
+          respuesta.mensaje || "No fue posible registrar la cuenta."
+        );
+      }
+
+      if (!respuesta?.mensaje && !respuesta?.datos) {
+        throw new Error("El servidor devolvió una respuesta inesperada.");
+      }
+
       setExito(
-        respuesta?.mensaje || "Tu cuenta fue registrada correctamente."
+        respuesta.mensaje || "Tu cuenta fue registrada correctamente."
       );
 
       setFormulario({
@@ -98,28 +142,13 @@ function Registro() {
         apellidos: ""
       });
 
-      setTimeout(() => {
+      temporizadorRef.current = setTimeout(() => {
         navigate("/login", { replace: true });
       }, 1500);
 
     } catch (err) {
       console.error("Error al registrar estudiante:", err);
-
-      const erroresValidacion = err.response?.data?.errors;
-
-      if (erroresValidacion) {
-        const primerError = Object.values(erroresValidacion)
-          .flat()[0];
-
-        setError(primerError || "Revisa los datos ingresados.");
-      } else {
-        setError(
-          err.response?.data?.mensaje ||
-          err.response?.data?.title ||
-          err.message ||
-          "No fue posible registrar la cuenta."
-        );
-      }
+      setError(obtenerMensajeError(err));
 
     } finally {
       setCargando(false);

@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from "react";
 import {
   BookOpen,
@@ -21,6 +22,42 @@ import {
   cancelarInscripcion,
 } from "../../services/inscripcionService";
 
+// Configuración de imágenes del backend.
+const API_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:5143/api";
+
+const API_ORIGIN = API_URL.replace(/\/api\/?$/, "");
+
+// Obtener la URL completa de una imagen.
+const obtenerUrlImagen = (fotoUrl) => {
+  if (!fotoUrl || typeof fotoUrl !== "string") {
+    return null;
+  }
+
+  const ruta = fotoUrl.trim();
+
+  if (!ruta || ruta.toLowerCase() === "string") {
+    return null;
+  }
+
+  if (/^https?:\/\//i.test(ruta)) {
+    return ruta;
+  }
+
+  return `${API_ORIGIN}/${ruta.replace(/^\/+/, "")}`;
+};
+
+// Extraer los datos de una respuesta estandarizada.
+const extraerDatos = (respuesta, mensajePredeterminado) => {
+  if (respuesta?.exito === false) {
+    throw new Error(
+      respuesta.mensaje || mensajePredeterminado
+    );
+  }
+
+  return respuesta?.datos;
+};
+
 function Materias() {
   const [materias, setMaterias] = useState([]);
   const [inscripciones, setInscripciones] = useState([]);
@@ -28,6 +65,7 @@ function Materias() {
 
   const [cargando, setCargando] = useState(true);
   const [cargandoInscripciones, setCargandoInscripciones] = useState(true);
+
   const [error, setError] = useState("");
   const [errorInscripciones, setErrorInscripciones] = useState("");
 
@@ -42,32 +80,63 @@ function Materias() {
   const [cargandoCompaneros, setCargandoCompaneros] = useState(false);
   const [errorCompaneros, setErrorCompaneros] = useState("");
 
+  // Cargar materias disponibles.
   const cargarMaterias = async () => {
     try {
       setCargando(true);
       setError("");
 
-      const datos = await obtenerMaterias();
+      const respuesta = await obtenerMaterias();
+
+      const datos = extraerDatos(
+        respuesta,
+        "No fue posible cargar las materias."
+      );
+
+      if (!Array.isArray(datos)) {
+        throw new Error(
+          "La respuesta de materias no contiene un arreglo."
+        );
+      }
+
       setMaterias(datos);
     } catch (err) {
       console.error("Error al consultar materias:", err);
-      setError("No fue posible cargar las materias.");
+
+      setError(
+        err.message || "No fue posible cargar las materias."
+      );
     } finally {
       setCargando(false);
     }
   };
 
+  // Cargar inscripciones del estudiante.
   const cargarInscripciones = async () => {
     try {
       setCargandoInscripciones(true);
       setErrorInscripciones("");
 
-      const datos = await obtenerMisInscripciones();
+      const respuesta = await obtenerMisInscripciones();
+
+      const datos = extraerDatos(
+        respuesta,
+        "No fue posible consultar tus inscripciones."
+      );
+
+      if (!Array.isArray(datos)) {
+        throw new Error(
+          "La respuesta de inscripciones no contiene un arreglo."
+        );
+      }
+
       setInscripciones(datos);
     } catch (err) {
       console.error("Error al consultar inscripciones:", err);
+
       setErrorInscripciones(
-        "No fue posible verificar tus inscripciones. Recarga la página para intentarlo nuevamente.",
+        err.message ||
+          "No fue posible verificar tus inscripciones. Recarga la página para intentarlo nuevamente."
       );
     } finally {
       setCargandoInscripciones(false);
@@ -79,18 +148,21 @@ function Materias() {
     cargarInscripciones();
   }, []);
 
+  // Buscar la inscripción correspondiente a una materia.
   const obtenerInscripcion = (materiaId) => {
     return inscripciones.find(
-      (inscripcion) => inscripcion.materiaId === materiaId,
+      (inscripcion) => inscripcion.materiaId === materiaId
     );
   };
 
+  // Abrir confirmación de inscripción.
   const abrirConfirmacion = (materia) => {
     setMateriaSeleccionada(materia);
     setResultado(null);
     setModal("confirmar-inscripcion");
   };
 
+  // Cerrar y limpiar el modal.
   const cerrarModal = () => {
     if (procesando) return;
 
@@ -102,35 +174,55 @@ function Materias() {
     setErrorCompaneros("");
   };
 
+  // Confirmar inscripción.
   const confirmarInscripcion = async () => {
     if (!materiaSeleccionada || procesando) return;
 
     try {
       setProcesando(true);
 
-      const nuevaInscripcion = await crearInscripcion(
-        materiaSeleccionada.materiaId,
+      const respuesta = await crearInscripcion(
+        materiaSeleccionada.materiaId
       );
 
-      setInscripciones((actuales) => [...actuales, nuevaInscripcion]);
+      const nuevaInscripcion = extraerDatos(
+        respuesta,
+        "No fue posible realizar la inscripción."
+      );
+
+      if (
+        !nuevaInscripcion ||
+        typeof nuevaInscripcion !== "object" ||
+        Array.isArray(nuevaInscripcion)
+      ) {
+        throw new Error(
+          "El servidor no devolvió los datos de la inscripción."
+        );
+      }
+
+      setInscripciones((actuales) => [
+        ...actuales,
+        nuevaInscripcion,
+      ]);
 
       setResultado({
         tipo: "exito",
-        titulo: "¡Inscripción exitosa!",
-        mensaje: `Te has inscrito correctamente en ${materiaSeleccionada.nombre}.`,
+        titulo: "Inscripción exitosa",
+        mensaje:
+          respuesta.mensaje ||
+          `Te has inscrito correctamente en ${materiaSeleccionada.nombre}.`,
       });
 
       setModal("resultado-inscripcion");
     } catch (err) {
       console.error("Error al realizar la inscripción:", err);
 
-      const mensajeBackend = err.response?.data?.mensaje;
-
       setResultado({
         tipo: "error",
         titulo: "No fue posible inscribirte",
         mensaje:
-          mensajeBackend ||
+          err.response?.data?.mensaje ||
+          err.message ||
           "Ocurrió un error al procesar tu inscripción. Inténtalo nuevamente.",
       });
 
@@ -140,6 +232,7 @@ function Materias() {
     }
   };
 
+  // Consultar los detalles y compañeros de una materia.
   const abrirDetalles = async (materia, inscripcion) => {
     setMateriaSeleccionada(materia);
     setInscripcionSeleccionada(inscripcion);
@@ -150,28 +243,44 @@ function Materias() {
     try {
       setCargandoCompaneros(true);
 
-      const datos = await obtenerCompaneros(materia.materiaId);
+      const respuesta = await obtenerCompaneros(
+        materia.materiaId
+      );
+
+      const datos = extraerDatos(
+        respuesta,
+        "No fue posible consultar los compañeros."
+      );
+
+      if (!Array.isArray(datos)) {
+        throw new Error(
+          "La respuesta de compañeros no contiene un arreglo."
+        );
+      }
+
       setCompaneros(datos);
     } catch (err) {
       console.error("Error al consultar compañeros:", err);
 
       setErrorCompaneros(
         err.response?.data?.mensaje ||
-          "No fue posible consultar los compañeros de esta materia.",
+          err.message ||
+          "No fue posible consultar los compañeros de esta materia."
       );
     } finally {
       setCargandoCompaneros(false);
     }
   };
 
+  // Abrir confirmación de cancelación.
   const abrirConfirmacionCancelacion = () => {
     setModal("confirmar-cancelacion");
   };
 
+  // Cancelar inscripción.
   const confirmarCancelacion = async () => {
     if (!inscripcionSeleccionada || procesando) return;
 
-    // Guardamos los identificadores antes de ejecutar la petición.
     const inscripcionId = inscripcionSeleccionada.inscripcionId;
     const materiaNombre = materiaSeleccionada?.nombre || "la materia";
 
@@ -179,17 +288,26 @@ function Materias() {
       setProcesando(true);
       setResultado(null);
 
-      await cancelarInscripcion(inscripcionId);
+      const respuesta = await cancelarInscripcion(inscripcionId);
 
-      // Actualizar el catálogo eliminando la inscripción cancelada.
+      if (respuesta?.exito === false) {
+        throw new Error(
+          respuesta.mensaje || "No fue posible cancelar la inscripción."
+        );
+      }
+
       setInscripciones((actuales) =>
-        actuales.filter((item) => item.inscripcionId !== inscripcionId),
+        actuales.filter(
+          (item) => item.inscripcionId !== inscripcionId
+        )
       );
 
       setResultado({
         tipo: "exito",
         titulo: "Inscripción cancelada",
-        mensaje: `Tu inscripción en ${materiaNombre} fue cancelada correctamente.`,
+        mensaje:
+          respuesta.mensaje ||
+          `Tu inscripción en ${materiaNombre} fue cancelada correctamente.`,
       });
 
       setModal("resultado-cancelacion");
@@ -201,6 +319,7 @@ function Materias() {
         titulo: "No fue posible cancelar",
         mensaje:
           err.response?.data?.mensaje ||
+          err.message ||
           "No se pudo cancelar la inscripción. Inténtalo nuevamente.",
       });
 
@@ -210,8 +329,11 @@ function Materias() {
     }
   };
 
+  // Filtrar materias por nombre.
   const materiasFiltradas = materias.filter((materia) =>
-    materia.nombre.toLowerCase().includes(busqueda.trim().toLowerCase()),
+    materia.nombre
+      .toLowerCase()
+      .includes(busqueda.trim().toLowerCase())
   );
 
   return (
@@ -220,7 +342,9 @@ function Materias() {
         <div className="section-heading">
           <div>
             <h2>Catálogo de materias</h2>
-            <p>Explora las materias disponibles y conoce a sus profesores.</p>
+            <p>
+              Explora las materias disponibles y conoce a sus profesores.
+            </p>
           </div>
         </div>
 
@@ -238,18 +362,30 @@ function Materias() {
         {errorInscripciones && (
           <div className="dashboard-error">
             <p>{errorInscripciones}</p>
-            <button type="button" onClick={cargarInscripciones}>
+
+            <button
+              type="button"
+              onClick={cargarInscripciones}
+            >
               Reintentar
             </button>
           </div>
         )}
 
-        {cargando && <p className="dashboard-message">Cargando materias...</p>}
+        {cargando && (
+          <p className="dashboard-message">
+            Cargando materias...
+          </p>
+        )}
 
         {!cargando && error && (
           <div className="dashboard-error">
             <p>{error}</p>
-            <button type="button" onClick={cargarMaterias}>
+
+            <button
+              type="button"
+              onClick={cargarMaterias}
+            >
               Reintentar
             </button>
           </div>
@@ -274,69 +410,110 @@ function Materias() {
             </div>
           )}
 
-        {!cargando && !error && materiasFiltradas.length > 0 && (
-          <div className="subjects-grid">
-            {materiasFiltradas.map((materia) => {
-              const inscripcion = obtenerInscripcion(materia.materiaId);
+        {!cargando &&
+          !error &&
+          materiasFiltradas.length > 0 && (
+            <div className="subjects-grid">
+              {materiasFiltradas.map((materia) => {
+                const inscripcion = obtenerInscripcion(
+                  materia.materiaId
+                );
 
-              return (
-                <article className="subject-card" key={materia.materiaId}>
-                  <div className="materia-imagen">
-                    <BookOpen size={38} />
-                  </div>
+                const imagenUrl = obtenerUrlImagen(
+                  materia.fotoUrl
+                );
 
-                  <div className="subject-card-top">
-                    <span className="status-badge">
-                      {inscripcion ? "Inscrito" : "Disponible"}
-                    </span>
-                  </div>
+                return (
+                  <article
+                    className="subject-card"
+                    key={materia.materiaId}
+                  >
+                    <div className="materia-imagen">
+                      {imagenUrl ? (
+                        <img
+                          src={imagenUrl}
+                          alt={`Imagen de ${materia.nombre}`}
+                          loading="lazy"
+                          onError={(e) => {
+                            e.currentTarget.style.display = "none";
 
-                  <h3>{materia.nombre}</h3>
+                            const placeholder =
+                              e.currentTarget.nextElementSibling;
 
-                  <p className="materia-descripcion">{materia.descripcion}</p>
+                            if (placeholder) {
+                              placeholder.style.display = "flex";
+                            }
+                          }}
+                        />
+                      ) : null}
 
-                  <p className="subject-professor">
-                    <UserRound size={16} />
-                    {materia.nombreProfesor} {materia.apellidosProfesor}
-                  </p>
-
-                  <div className="subject-card-footer">
-                    <span>
-                      <Award size={16} />
-                      {materia.creditos} créditos
-                    </span>
-                  </div>
-
-                  <div className="materia-accion">
-                    {inscripcion ? (
-                      <button
-                        type="button"
-                        className="btn-inscripcion btn-detalles"
-                        onClick={() => abrirDetalles(materia, inscripcion)}
+                      <div
+                        className="materia-imagen-placeholder"
+                        style={{
+                          display: imagenUrl ? "none" : "flex",
+                        }}
                       >
-                        <Eye size={17} />
-                        Ver detalles
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn-inscripcion"
-                        disabled={
-                          cargandoInscripciones ||
-                          Boolean(errorInscripciones) ||
-                          procesando
-                        }
-                        onClick={() => abrirConfirmacion(materia)}
-                      >
-                        Inscribirme
-                      </button>
-                    )}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
+                        <BookOpen size={38} />
+                      </div>
+                    </div>
+
+                    <div className="subject-card-top">
+                      <span className="status-badge">
+                        {inscripcion ? "Inscrito" : "Disponible"}
+                      </span>
+                    </div>
+
+                    <h3>{materia.nombre}</h3>
+
+                    <p className="materia-descripcion">
+                      {materia.descripcion}
+                    </p>
+
+                    <p className="subject-professor">
+                      <UserRound size={16} />
+                      {materia.nombreProfesor}{" "}
+                      {materia.apellidosProfesor}
+                    </p>
+
+                    <div className="subject-card-footer">
+                      <span>
+                        <Award size={16} />
+                        {materia.creditos} créditos
+                      </span>
+                    </div>
+
+                    <div className="materia-accion">
+                      {inscripcion ? (
+                        <button
+                          type="button"
+                          className="btn-inscripcion btn-detalles"
+                          onClick={() =>
+                            abrirDetalles(materia, inscripcion)
+                          }
+                        >
+                          <Eye size={17} />
+                          Ver detalles
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn-inscripcion"
+                          disabled={
+                            cargandoInscripciones ||
+                            Boolean(errorInscripciones) ||
+                            procesando
+                          }
+                          onClick={() => abrirConfirmacion(materia)}
+                        >
+                          Inscribirme
+                        </button>
+                      )}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          )}
       </section>
 
       {/* MODALES */}
@@ -364,52 +541,61 @@ function Materias() {
             </button>
 
             {/* CONFIRMAR INSCRIPCIÓN */}
-            {modal === "confirmar-inscripcion" && materiaSeleccionada && (
-              <>
-                <div className="modal-icono">
-                  <BookOpen size={30} />
-                </div>
+            {modal === "confirmar-inscripcion" &&
+              materiaSeleccionada && (
+                <>
+                  <div className="modal-icono">
+                    <BookOpen size={30} />
+                  </div>
 
-                <h2 id="modal-titulo">¿Confirmas tu inscripción?</h2>
+                  <h2 id="modal-titulo">
+                    ¿Confirmas tu inscripción?
+                  </h2>
 
-                <p className="modal-descripcion">
-                  Estás a punto de inscribirte en esta materia:
-                </p>
-
-                <div className="modal-materia-info">
-                  <h3>{materiaSeleccionada.nombre}</h3>
-                  <p>
-                    Profesora: {materiaSeleccionada.nombreProfesor}{" "}
-                    {materiaSeleccionada.apellidosProfesor}
+                  <p className="modal-descripcion">
+                    Estás a punto de inscribirte en esta materia:
                   </p>
-                  <p>{materiaSeleccionada.creditos} créditos</p>
-                </div>
 
-                <p className="modal-pregunta">
-                  ¿Estás segura de que deseas continuar?
-                </p>
+                  <div className="modal-materia-info">
+                    <h3>{materiaSeleccionada.nombre}</h3>
 
-                <div className="modal-acciones">
-                  <button
-                    type="button"
-                    className="btn-modal-secundario"
-                    onClick={cerrarModal}
-                    disabled={procesando}
-                  >
-                    No, volver
-                  </button>
+                    <p>
+                      Profesora: {materiaSeleccionada.nombreProfesor}{" "}
+                      {materiaSeleccionada.apellidosProfesor}
+                    </p>
 
-                  <button
-                    type="button"
-                    className="btn-modal-principal"
-                    onClick={confirmarInscripcion}
-                    disabled={procesando}
-                  >
-                    {procesando ? "Inscribiendo..." : "Sí, inscribirme"}
-                  </button>
-                </div>
-              </>
-            )}
+                    <p>
+                      {materiaSeleccionada.creditos} créditos
+                    </p>
+                  </div>
+
+                  <p className="modal-pregunta">
+                    ¿Estás segura de que deseas continuar?
+                  </p>
+
+                  <div className="modal-acciones">
+                    <button
+                      type="button"
+                      className="btn-modal-secundario"
+                      onClick={cerrarModal}
+                      disabled={procesando}
+                    >
+                      No, volver
+                    </button>
+
+                    <button
+                      type="button"
+                      className="btn-modal-principal"
+                      onClick={confirmarInscripcion}
+                      disabled={procesando}
+                    >
+                      {procesando
+                        ? "Inscribiendo..."
+                        : "Sí, inscribirme"}
+                    </button>
+                  </div>
+                </>
+              )}
 
             {/* RESULTADO DE INSCRIPCIÓN O CANCELACIÓN */}
             {(modal === "resultado-inscripcion" ||
@@ -430,9 +616,13 @@ function Materias() {
                     )}
                   </div>
 
-                  <h2 id="modal-titulo">{resultado.titulo}</h2>
+                  <h2 id="modal-titulo">
+                    {resultado.titulo}
+                  </h2>
 
-                  <p className="modal-descripcion">{resultado.mensaje}</p>
+                  <p className="modal-descripcion">
+                    {resultado.mensaje}
+                  </p>
 
                   <div className="modal-acciones modal-acciones-unicas">
                     <button
@@ -453,7 +643,9 @@ function Materias() {
                   <BookOpen size={30} />
                 </div>
 
-                <h2 id="modal-titulo">Detalles de la materia</h2>
+                <h2 id="modal-titulo">
+                  Detalles de la materia
+                </h2>
 
                 <div className="detalle-materia">
                   <h3>{materiaSeleccionada.nombre}</h3>
@@ -470,7 +662,9 @@ function Materias() {
 
                   <div className="detalle-dato">
                     <Award size={17} />
-                    <span>{materiaSeleccionada.creditos} créditos</span>
+                    <span>
+                      {materiaSeleccionada.creditos} créditos
+                    </span>
                   </div>
 
                   <div className="detalle-dato">
@@ -479,7 +673,7 @@ function Materias() {
                       Inscrito el:{" "}
                       {inscripcionSeleccionada?.fechaInscripcion
                         ? new Date(
-                            inscripcionSeleccionada.fechaInscripcion,
+                            inscripcionSeleccionada.fechaInscripcion
                           ).toLocaleDateString("es-CO")
                         : "No disponible"}
                     </span>
@@ -493,19 +687,23 @@ function Materias() {
                   </h3>
 
                   {cargandoCompaneros && (
-                    <p className="modal-descripcion">Cargando compañeros...</p>
+                    <p className="modal-descripcion">
+                      Cargando compañeros...
+                    </p>
                   )}
 
                   {!cargandoCompaneros && errorCompaneros && (
-                    <p className="mensaje-error-modal">{errorCompaneros}</p>
+                    <p className="mensaje-error-modal">
+                      {errorCompaneros}
+                    </p>
                   )}
 
                   {!cargandoCompaneros &&
                     !errorCompaneros &&
                     companeros.length === 0 && (
                       <p className="modal-descripcion">
-                        Todavía no hay otros estudiantes inscritos en esta
-                        materia.
+                        Todavía no hay otros estudiantes inscritos en
+                        esta materia.
                       </p>
                     )}
 
@@ -518,7 +716,8 @@ function Materias() {
                             key={`${companero.nombres}-${companero.apellidos}-${index}`}
                           >
                             <UserRound size={17} />
-                            {companero.nombres} {companero.apellidos}
+                            {companero.nombres}{" "}
+                            {companero.apellidos}
                           </li>
                         ))}
                       </ul>
@@ -547,44 +746,50 @@ function Materias() {
             )}
 
             {/* CONFIRMAR CANCELACIÓN */}
-            {modal === "confirmar-cancelacion" && materiaSeleccionada && (
-              <>
-                <div className="modal-icono modal-icono-error">
-                  <Trash2 size={30} />
-                </div>
+            {modal === "confirmar-cancelacion" &&
+              materiaSeleccionada && (
+                <>
+                  <div className="modal-icono modal-icono-error">
+                    <Trash2 size={30} />
+                  </div>
 
-                <h2 id="modal-titulo">¿Cancelar inscripción?</h2>
+                  <h2 id="modal-titulo">
+                    ¿Cancelar inscripción?
+                  </h2>
 
-                <p className="modal-descripcion">
-                  Vas a cancelar tu inscripción en{" "}
-                  <strong>{materiaSeleccionada.nombre}</strong>.
-                </p>
+                  <p className="modal-descripcion">
+                    Vas a cancelar tu inscripción en{" "}
+                    <strong>{materiaSeleccionada.nombre}</strong>.
+                  </p>
 
-                <p className="modal-pregunta">
-                  Esta acción eliminará tu inscripción. ¿Deseas continuar?
-                </p>
+                  <p className="modal-pregunta">
+                    Esta acción eliminará tu inscripción. ¿Deseas
+                    continuar?
+                  </p>
 
-                <div className="modal-acciones">
-                  <button
-                    type="button"
-                    className="btn-modal-secundario"
-                    onClick={() => setModal("detalles")}
-                    disabled={procesando}
-                  >
-                    Volver
-                  </button>
+                  <div className="modal-acciones">
+                    <button
+                      type="button"
+                      className="btn-modal-secundario"
+                      onClick={() => setModal("detalles")}
+                      disabled={procesando}
+                    >
+                      Volver
+                    </button>
 
-                  <button
-                    type="button"
-                    className="btn-modal-peligro"
-                    onClick={confirmarCancelacion}
-                    disabled={procesando}
-                  >
-                    {procesando ? "Cancelando..." : "Sí, cancelar"}
-                  </button>
-                </div>
-              </>
-            )}
+                    <button
+                      type="button"
+                      className="btn-modal-peligro"
+                      onClick={confirmarCancelacion}
+                      disabled={procesando}
+                    >
+                      {procesando
+                        ? "Cancelando..."
+                        : "Sí, cancelar"}
+                    </button>
+                  </div>
+                </>
+              )}
           </div>
         </div>
       )}

@@ -1,29 +1,36 @@
-import { Await } from "react-router-dom";
+
 import api from "./api";
 
-// Consultar las inscripciones del estudiante autenticado
+// Consultar las inscripciones del estudiante autenticado.
 export const obtenerMisInscripciones = async () => {
-    const response = await api.get("/Inscripciones/mis-inscripciones");
-    return response.data;
+  const respuesta = await api.get("/Inscripciones/mis-inscripciones");
+
+  return respuesta.data;
 };
 
-// Crear una inscripción
+// Crear una inscripción.
 export const crearInscripcion = async (materiaId) => {
-    const response = await api.post("/Inscripciones", {
-        materiaId: materiaId
-    });
+  const respuesta = await api.post("/Inscripciones", {
+    materiaId
+  });
 
-    return response.data;
+  return respuesta.data;
 };
 
+// Consultar los compañeros inscritos en una materia.
 export const obtenerCompaneros = async (materiaId) => {
-    const response = await api.get(
-        `/Inscripciones/${materiaId}/companeros`
-    );
-    return response.data;
-}
+  const respuesta = await api.get(
+    `/Inscripciones/${materiaId}/companeros`
+  );
 
-// Cancelar una inscripción
+  return respuesta.data;
+};
+
+// Cancelar una inscripción.
 export const cancelarInscripcion = async (inscripcionId) => {
-    await api.delete(`/Inscripciones/${inscripcionId}`);
+  const respuesta = await api.delete(
+    `/Inscripciones/${inscripcionId}`
+  );
+
+  return respuesta.data;
 };

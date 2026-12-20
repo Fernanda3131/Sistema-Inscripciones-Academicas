@@ -270,4 +270,47 @@ public class InscripcionService : IInscripcionService
         .ToListAsync();
 }
 
+
+    // Consultar los estudiantes inscritos en una materia del profesor.
+    public async Task<List<CompaneroResponse>>
+        ObtenerEstudiantesPorMateriaProfesorAsync(
+            int usuarioId,
+            int materiaId)
+    {
+        // Verificar que la materia exista.
+        bool materiaExiste = await _context.Materias
+            .AnyAsync(m => m.MateriaId == materiaId);
+
+        if (!materiaExiste)
+        {
+            throw new KeyNotFoundException(
+                "La materia solicitada no existe.");
+        }
+
+        // Verificar que la materia pertenezca al profesor autenticado.
+        bool materiaPerteneceAlProfesor = await _context.Materias
+            .AnyAsync(m =>
+                m.MateriaId == materiaId &&
+                m.Profesor.UsuarioId == usuarioId);
+
+        if (!materiaPerteneceAlProfesor)
+        {
+            throw new UnauthorizedAccessException(
+                "No tienes permiso para consultar los estudiantes de esta materia.");
+        }
+
+        // Obtener los estudiantes inscritos en la materia.
+        return await _context.Inscripciones
+            .AsNoTracking()
+            .Where(i => i.MateriaId == materiaId)
+            .Select(i => new CompaneroResponse
+            {
+                Nombres = i.Estudiante.Nombres,
+                Apellidos = i.Estudiante.Apellidos
+            })
+            .OrderBy(e => e.Nombres)
+            .ThenBy(e => e.Apellidos)
+            .ToListAsync();
+    }
+
 }

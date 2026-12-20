@@ -25,4 +25,9 @@ public interface IInscripcionService
         int usuarioId,
         int MateriaId
     );
+
+    Task<List<CompaneroResponse>>
+    ObtenerEstudiantesPorMateriaProfesorAsync(
+        int usuarioId,
+        int materiaId);
 }

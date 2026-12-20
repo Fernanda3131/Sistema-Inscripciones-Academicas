@@ -1,3 +1,4 @@
+
 import api from "./api";
 
 export const obtenerDirectorio = async ({
@@ -5,7 +6,7 @@ export const obtenerDirectorio = async ({
   tamanoPagina = 10,
   busqueda = ""
 } = {}) => {
-  const response = await api.get("/Estudiantes", {
+  const respuesta = await api.get("/Estudiantes", {
     params: {
       pagina,
       tamanoPagina,
@@ -13,5 +14,5 @@ export const obtenerDirectorio = async ({
     }
   });
 
-  return response.data;
+  return respuesta.data;
 };

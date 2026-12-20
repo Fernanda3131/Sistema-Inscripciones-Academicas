@@ -1,13 +1,17 @@
 
+using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SistemaInscripciones.API.Common.DTOs;
 using SistemaInscripciones.API.Modules.Profesores.DTOs;
 using SistemaInscripciones.API.Modules.Profesores.Services;
+using SistemaInscripciones.API.Modules.Usuarios.DTOs;
+
 namespace SistemaInscripciones.API.Modules.Profesores.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-[AllowAnonymous]
+[Authorize]
 public class ProfesoresController : ControllerBase
 {
     private readonly IProfesorService _profesorService;
@@ -17,12 +21,9 @@ public class ProfesoresController : ControllerBase
         _profesorService = profesorService;
     }
 
-    // POST: api/Profesores
     [HttpPost]
-    [ProducesResponseType(typeof(ProfesorResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)
-    ]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiResponse<ProfesorResponse>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Crear(
         [FromBody] CrearProfesorRequest request)
     {
@@ -30,55 +31,180 @@ public class ProfesoresController : ControllerBase
         {
             var resultado = await _profesorService.CrearAsync(request);
 
+            var respuesta = new ApiResponse<ProfesorResponse>(
+                true,
+                "Profesor creado correctamente.",
+                resultado
+            );
+
             return CreatedAtAction(
                 nameof(ObtenerPorId),
                 new { id = resultado.ProfesorId },
-                resultado);
+                respuesta
+            );
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(new { mensaje = ex.Message });
+            return Conflict(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
     }
 
-    // GET: api/Profesores
     [HttpGet]
-    [ProducesResponseType(typeof(List<ProfesorResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<List<ProfesorResponse>>), StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerTodos()
     {
         var resultado = await _profesorService.ObtenerTodosAsync();
 
-        return Ok(resultado);
+        return Ok(new ApiResponse<List<ProfesorResponse>>(
+            true,
+            "Profesores consultados correctamente.",
+            resultado
+        ));
     }
 
-    // GET: api/Profesores/5
     [HttpGet("{id:int}")]
-    [ProducesResponseType(typeof(ProfesorResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<ProfesorResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ObtenerPorId(int id)
     {
+        if (id <= 0)
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID del profesor no es válido."
+            ));
+        }
+
         var resultado = await _profesorService.ObtenerPorIdAsync(id);
 
         if (resultado is null)
         {
-            return NotFound(new
-            {
-                mensaje = "No se encontró el profesor solicitado."
-            });
+            return NotFound(new ApiResponse<object>(
+                false,
+                "No se encontró el profesor solicitado."
+            ));
         }
 
-        return Ok(resultado);
+        return Ok(new ApiResponse<ProfesorResponse>(
+            true,
+            "Profesor consultado correctamente.",
+            resultado
+        ));
     }
 
-    // PUT: api/Profesores/5
+    [Authorize(Roles = "Profesor")]
+    [HttpGet("mi-perfil")]
+    [ProducesResponseType(typeof(ApiResponse<ProfesorResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerMiPerfil()
+    {
+        var usuarioId = ObtenerUsuarioId();
+
+        if (usuarioId is null)
+        {
+            return Unauthorized(new ApiResponse<object>(
+                false,
+                "No fue posible identificar al usuario autenticado."
+            ));
+        }
+
+        var resultado = await _profesorService.ObtenerMiPerfilAsync(
+            usuarioId.Value);
+
+        if (resultado is null)
+        {
+            return NotFound(new ApiResponse<object>(
+                false,
+                "No se encontró el perfil del profesor."
+            ));
+        }
+
+        return Ok(new ApiResponse<ProfesorResponse>(
+            true,
+            "Perfil consultado correctamente.",
+            resultado
+        ));
+    }
+
+    [Authorize(Roles = "Profesor")]
+    [HttpPut("mi-perfil")]
+    [Consumes("multipart/form-data")]
+    [ProducesResponseType(typeof(ApiResponse<ProfesorResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ActualizarMiPerfil(
+        [FromForm] ActualizarPerfilProfesorRequest request)
+    {
+        var usuarioId = ObtenerUsuarioId();
+
+        if (usuarioId is null)
+        {
+            return Unauthorized(new ApiResponse<object>(
+                false,
+                "No fue posible identificar al usuario autenticado."
+            ));
+        }
+
+        try
+        {
+            var resultado = await _profesorService.ActualizarMiPerfilAsync(
+                usuarioId.Value,
+                request);
+
+            if (resultado is null)
+            {
+                return NotFound(new ApiResponse<object>(
+                    false,
+                    "No se encontró el perfil del profesor."
+                ));
+            }
+
+            return Ok(new ApiResponse<ProfesorResponse>(
+                true,
+                "Perfil actualizado correctamente.",
+                resultado
+            ));
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Conflict(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
+        }
+    }
+
     [HttpPut("{id:int}")]
-    [ProducesResponseType(typeof(ProfesorResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(typeof(ApiResponse<ProfesorResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Actualizar(
         int id,
-        [FromBody] ActualizarProfesorRequest request)
+        [FromBody] ActualizarPerfilProfesorRequest request)
     {
+        if (id <= 0)
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID del profesor no es válido."
+            ));
+        }
+
         try
         {
             var resultado = await _profesorService.ActualizarAsync(
@@ -87,36 +213,70 @@ public class ProfesoresController : ControllerBase
 
             if (resultado is null)
             {
-                return NotFound(new
-                {
-                    mensaje = "No se encontró el profesor solicitado."
-                });
+                return NotFound(new ApiResponse<object>(
+                    false,
+                    "No se encontró el profesor solicitado."
+                ));
             }
 
-            return Ok(resultado);
+            return Ok(new ApiResponse<ProfesorResponse>(
+                true,
+                "Profesor actualizado correctamente.",
+                resultado
+            ));
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(new { mensaje = ex.Message });
+            return Conflict(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
     }
 
-    // DELETE: api/Profesores/5
-    [HttpDelete("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(StatusCodes.Status404NotFound)]
-    public async Task<IActionResult> Desactivar(int id)
+    [HttpPatch("{id:int}/estado")]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ApiResponse<object>), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> CambiarEstado(
+        int id,
+        [FromBody] CambiarEstadoUsuarioRequest request)
     {
-        bool desactivado = await _profesorService.DesactivarAsync(id);
-
-        if (!desactivado)
+        if (id <= 0)
         {
-            return NotFound(new
-            {
-                mensaje = "No se encontró el profesor solicitado."
-            });
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID del profesor no es válido."
+            ));
         }
 
-        return NoContent();
+        bool actualizado = await _profesorService.CambiarEstadoAsync(
+            id,
+            request.Activo);
+
+        if (!actualizado)
+        {
+            return NotFound(new ApiResponse<object>(
+                false,
+                "No se encontró el profesor solicitado."
+            ));
+        }
+
+        return Ok(new ApiResponse<object>(
+            true,
+            "Estado del profesor actualizado correctamente."
+        ));
+    }
+
+    private int? ObtenerUsuarioId()
+    {
+        var identificador = User.FindFirstValue(
+            ClaimTypes.NameIdentifier)
+            ?? User.FindFirstValue("sub");
+
+        return int.TryParse(identificador, out int usuarioId)
+            && usuarioId > 0
+                ? usuarioId
+                : null;
     }
 }

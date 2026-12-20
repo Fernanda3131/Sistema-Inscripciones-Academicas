@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
+using SistemaInscripciones.API.Common.Middleware;
 
 using SistemaInscripciones.API.Data;
 using SistemaInscripciones.API.Modules.Usuarios;
@@ -77,9 +78,11 @@ builder.Services.AddScoped<
 builder.Services.AddScoped<IJwtService, JwtService>();
 
 // Estudiantes
+builder.Services.AddScoped<IEstudianteService, EstudianteService>();
+
 builder.Services.AddScoped<
-    IEstudianteService,
-    EstudianteService>();
+    IAdministracionEstudiantesService,
+    AdministracionEstudiantesService>();
 
 // Inscripciones
 builder.Services.AddScoped<
@@ -178,6 +181,9 @@ if (app.Environment.IsDevelopment())
 }
 
 // MIDDLEWARE
+
+app.UseMiddleware<GlobalExceptionMiddleware>();
+app.UseMiddleware<RequestLoggingMiddleware>();
 
 app.UseCors("FrontendReact");
 

@@ -38,6 +38,7 @@ function Perfil() {
 
   const [error, setError] = useState("");
   const [mensaje, setMensaje] = useState("");
+  const [intentos, setIntentos] = useState(0);
 
   const obtenerUrlFoto = (fotoUrl) => {
     if (!fotoUrl) return "";
@@ -57,7 +58,19 @@ function Perfil() {
       setCargando(true);
       setError("");
 
-      const datos = await obtenerMiPerfil();
+      const respuesta = await obtenerMiPerfil();
+
+      if (respuesta?.exito === false) {
+        throw new Error(
+          respuesta.mensaje || "No fue posible cargar tu perfil."
+        );
+      }
+
+      const datos = respuesta?.datos;
+
+      if (!datos || typeof datos !== "object") {
+        throw new Error("La respuesta del perfil no es válida.");
+      }
 
       setPerfil(datos);
 
@@ -72,6 +85,7 @@ function Perfil() {
 
       setError(
         err.response?.data?.mensaje ||
+          err.message ||
           "No fue posible cargar tu perfil."
       );
     } finally {
@@ -81,7 +95,7 @@ function Perfil() {
 
   useEffect(() => {
     cargarPerfil();
-  }, []);
+  }, [intentos]);
 
   useEffect(() => {
     if (!formulario.foto) {
@@ -174,7 +188,19 @@ function Perfil() {
         foto: formulario.foto,
       });
 
-      const datosActualizados = respuesta.datos;
+      if (respuesta?.exito === false) {
+        throw new Error(
+          respuesta.mensaje || "No fue posible actualizar tu perfil."
+        );
+      }
+
+      const datosActualizados = respuesta?.datos;
+
+      if (!datosActualizados || typeof datosActualizados !== "object") {
+        throw new Error(
+          "El servidor no devolvió los datos actualizados del perfil."
+        );
+      }
 
       setPerfil(datosActualizados);
 
@@ -186,6 +212,7 @@ function Perfil() {
       });
 
       setEditando(false);
+
       setMensaje(
         respuesta.mensaje || "Perfil actualizado correctamente."
       );
@@ -194,6 +221,7 @@ function Perfil() {
 
       setError(
         err.response?.data?.mensaje ||
+          err.message ||
           "No fue posible actualizar tu perfil."
       );
     } finally {
@@ -219,7 +247,10 @@ function Perfil() {
       <DashboardLayout>
         <div className="perfil-error">
           <p>{error}</p>
-          <button type="button" onClick={cargarPerfil}>
+          <button
+            type="button"
+            onClick={() => setIntentos((actuales) => actuales + 1)}
+          >
             Reintentar
           </button>
         </div>

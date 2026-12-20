@@ -27,10 +27,6 @@ public class EstudianteConfiguration : IEntityTypeConfiguration<Estudiante>
         .IsRequired()
         .HasMaxLength(100);
 
-        builder.Property(e => e.Nombres)
-        .IsRequired()
-        .HasMaxLength(100);
-
         builder.Property(e => e.FotoUrl)
         .HasMaxLength(500);
 

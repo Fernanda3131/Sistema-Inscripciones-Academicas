@@ -1,4 +1,6 @@
+
 using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Http;
 
 namespace SistemaInscripciones.API.Modules.Materias.DTOs;
 
@@ -12,10 +14,9 @@ public class ActualizarMateriaRequest
     [StringLength(1000)]
     public string Descripcion { get; set; } = string.Empty;
 
-    [StringLength(500)]
-    public string? FotoUrl { get; set; } 
+    public IFormFile? Foto { get; set; }
 
     [Required]
-    [Range(1, int.MaxValue)] 
+    [Range(1, int.MaxValue)]
     public int ProfesorId { get; set; }
 }

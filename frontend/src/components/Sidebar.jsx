@@ -1,4 +1,3 @@
-
 import { NavLink, useNavigate } from "react-router-dom";
 import {
   LayoutDashboard,
@@ -7,42 +6,67 @@ import {
   UserRound,
   GraduationCap,
   UsersRound,
-  LogOut
+  LogOut,
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
 
-const menuItems = [
-  {
-    title: "Inicio",
-    path: "/estudiante",
-    icon: LayoutDashboard
-  },
-  {
-    title: "Materias",
-    path: "/estudiante/materias",
-    icon: BookOpen
-  },
-  {
-    title: "Mis inscripciones",
-    path: "/estudiante/inscripciones",
-    icon: ClipboardList
-  },
-  {
-    title: "Directorio de estudiantes",
-    path: "/estudiante/directorio",
-    icon: UsersRound
-  },
-  {
-    title: "Mi perfil",
-    path: "/estudiante/perfil",
-    icon: UserRound
-  }
-];
+const menusPorRol = {
+  Estudiante: [
+    {
+      title: "Inicio",
+      path: "/estudiante",
+      icon: LayoutDashboard,
+    },
+    {
+      title: "Materias",
+      path: "/estudiante/materias",
+      icon: BookOpen,
+    },
+    {
+      title: "Mis inscripciones",
+      path: "/estudiante/inscripciones",
+      icon: ClipboardList,
+    },
+    {
+      title: "Directorio de estudiantes",
+      path: "/estudiante/directorio",
+      icon: UsersRound,
+    },
+    {
+      title: "Mi perfil",
+      path: "/estudiante/perfil",
+      icon: UserRound,
+    },
+  ],
+
+  Administrador: [
+    {
+      title: "Inicio",
+      path: "/admin/dashboard",
+      icon: LayoutDashboard,
+    },
+  ],
+
+  Profesor: [
+    {
+      title: "Mis materias",
+      path: "/profesor/materias",
+      icon: BookOpen,
+    },
+    {
+      title: "Mi Perfil",
+      path: "/profesor/perfil",
+      icon: UserRound,
+    },
+  ],
+};
 
 function Sidebar() {
   const navigate = useNavigate();
-  const { cerrarSesion } = useAuth();
+  const { usuario, cerrarSesion } = useAuth();
+
+  const menuItems = menusPorRol[usuario?.rol] || [];
 
   const manejarCerrarSesion = () => {
     cerrarSesion();
@@ -73,7 +97,7 @@ function Sidebar() {
               <NavLink
                 key={item.path}
                 to={item.path}
-                end={item.path === "/estudiante"}
+                end
                 className={({ isActive }) =>
                   isActive ? "nav-link active" : "nav-link"
                 }

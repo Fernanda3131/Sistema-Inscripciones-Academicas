@@ -2,6 +2,7 @@
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using SistemaInscripciones.API.Common.DTOs;
 using SistemaInscripciones.API.Modules.Inscripciones.DTOs;
 using SistemaInscripciones.API.Modules.Inscripciones.Services;
 
@@ -9,7 +10,7 @@ namespace SistemaInscripciones.API.Modules.Inscripciones;
 
 [ApiController]
 [Route("api/[controller]")]
-[Authorize(Policy = "SoloEstudiantes")]
+[Authorize]
 public class InscripcionesController : ControllerBase
 {
     private readonly IInscripcionService _inscripcionService;
@@ -36,7 +37,10 @@ public class InscripcionesController : ControllerBase
 
     // POST: api/Inscripciones
     [HttpPost]
-    [ProducesResponseType(typeof(InscripcionResponse), StatusCodes.Status201Created)]
+    [Authorize(Policy = "SoloEstudiantes")]
+    [ProducesResponseType(
+        typeof(ApiResponse<InscripcionResponse>),
+        StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
@@ -55,25 +59,42 @@ public class InscripcionesController : ControllerBase
             return CreatedAtAction(
                 nameof(ObtenerPorId),
                 new { id = resultado.InscripcionId },
-                resultado);
+                new ApiResponse<InscripcionResponse>(
+                    true,
+                    "Inscripción creada correctamente.",
+                    resultado
+                )
+            );
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new { mensaje = ex.Message });
+            return NotFound(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(new { mensaje = ex.Message });
+            return Conflict(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
         catch (UnauthorizedAccessException ex)
         {
-            return Unauthorized(new { mensaje = ex.Message });
+            return Unauthorized(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
     }
 
     // GET: api/Inscripciones/mis-inscripciones
     [HttpGet("mis-inscripciones")]
-    [ProducesResponseType(typeof(List<InscripcionResponse>), StatusCodes.Status200OK)]
+    [Authorize(Policy = "SoloEstudiantes")]
+    [ProducesResponseType(
+        typeof(ApiResponse<List<InscripcionResponse>>),
+        StatusCodes.Status200OK)]
     public async Task<IActionResult> ObtenerMisInscripciones()
     {
         int usuarioId = ObtenerUsuarioId();
@@ -81,15 +102,30 @@ public class InscripcionesController : ControllerBase
         var resultado =
             await _inscripcionService.ObtenerMisInscripcionesAsync(usuarioId);
 
-        return Ok(resultado);
+        return Ok(new ApiResponse<List<InscripcionResponse>>(
+            true,
+            "Inscripciones consultadas correctamente.",
+            resultado
+        ));
     }
 
     // GET: api/Inscripciones/5
     [HttpGet("{id:int}")]
-    [ProducesResponseType(typeof(InscripcionResponse), StatusCodes.Status200OK)]
+    [Authorize(Policy = "SoloEstudiantes")]
+    [ProducesResponseType(
+        typeof(ApiResponse<InscripcionResponse>),
+        StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ObtenerPorId(int id)
     {
+        if (id <= 0)
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID de la inscripción no es válido."
+            ));
+        }
+
         int usuarioId = ObtenerUsuarioId();
 
         var resultado = await _inscripcionService.ObtenerPorIdAsync(
@@ -98,28 +134,36 @@ public class InscripcionesController : ControllerBase
 
         if (resultado is null)
         {
-            return NotFound(new
-            {
-                mensaje = "No se encontró la inscripción solicitada."
-            });
+            return NotFound(new ApiResponse<object>(
+                false,
+                "No se encontró la inscripción solicitada."
+            ));
         }
 
-        return Ok(resultado);
+        return Ok(new ApiResponse<InscripcionResponse>(
+            true,
+            "Inscripción consultada correctamente.",
+            resultado
+        ));
     }
-
 
     // GET: api/Inscripciones/5/companeros
     [HttpGet("{materiaId:int}/companeros")]
-    [ProducesResponseType(typeof(List<CompaneroResponse>), StatusCodes.Status200OK)]
+    [Authorize(Policy = "SoloEstudiantes")]
+    [ProducesResponseType(
+        typeof(ApiResponse<List<CompaneroResponse>>),
+        StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> ObtenerCompaneros(int materiaId)
     {
         if (materiaId <= 0)
-            return BadRequest(new
-            {
-                mensaje = "El ID de la materia no es válido."
-            });
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID de la materia no es válido."
+            ));
+        }
 
         try
         {
@@ -128,24 +172,48 @@ public class InscripcionesController : ControllerBase
             var resultado = await _inscripcionService
                 .ObtenerCompanerosAsync(usuarioId, materiaId);
 
-            return Ok(resultado);
+            return Ok(new ApiResponse<List<CompaneroResponse>>(
+                true,
+                "Compañeros consultados correctamente.",
+                resultado
+            ));
         }
         catch (KeyNotFoundException ex)
         {
-            return NotFound(new { mensaje = ex.Message });
+            return NotFound(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
         catch (UnauthorizedAccessException ex)
         {
-            return StatusCode(403, new { mensaje = ex.Message });
+            return StatusCode(
+                StatusCodes.Status403Forbidden,
+                new ApiResponse<object>(
+                    false,
+                    ex.Message
+                )
+            );
         }
     }
 
     // DELETE: api/Inscripciones/5
     [HttpDelete("{id:int}")]
-    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [Authorize(Policy = "SoloEstudiantes")]
+    [ProducesResponseType(
+        typeof(ApiResponse<object>),
+        StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Cancelar(int id)
     {
+        if (id <= 0)
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID de la inscripción no es válido."
+            ));
+        }
+
         int usuarioId = ObtenerUsuarioId();
 
         bool cancelada = await _inscripcionService.CancelarAsync(
@@ -154,12 +222,69 @@ public class InscripcionesController : ControllerBase
 
         if (!cancelada)
         {
-            return NotFound(new
-            {
-                mensaje = "No se encontró la inscripción o no te pertenece."
-            });
+            return NotFound(new ApiResponse<object>(
+                false,
+                "No se encontró la inscripción o no te pertenece."
+            ));
         }
 
-        return NoContent();
+        return Ok(new ApiResponse<object>(
+            true,
+            "Inscripción cancelada correctamente."
+        ));
+    }
+
+    // GET: api/Inscripciones/materia/5/estudiantes
+    [HttpGet("materia/{materiaId:int}/estudiantes")]
+    [Authorize(Roles = "Profesor")]
+    [ProducesResponseType(
+        typeof(ApiResponse<List<CompaneroResponse>>),
+        StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> ObtenerEstudiantesPorMateria(
+        int materiaId)
+    {
+        if (materiaId <= 0)
+        {
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "El ID de la materia no es válido."
+            ));
+        }
+
+        try
+        {
+            int usuarioId = ObtenerUsuarioId();
+
+            var resultado = await _inscripcionService
+                .ObtenerEstudiantesPorMateriaProfesorAsync(
+                    usuarioId,
+                    materiaId);
+
+            return Ok(new ApiResponse<List<CompaneroResponse>>(
+                true,
+                "Estudiantes consultados correctamente.",
+                resultado
+            ));
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            return StatusCode(
+                StatusCodes.Status403Forbidden,
+                new ApiResponse<object>(
+                    false,
+                    ex.Message
+                )
+            );
+        }
     }
 }

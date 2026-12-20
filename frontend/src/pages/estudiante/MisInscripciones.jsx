@@ -20,6 +20,14 @@ import {
   cancelarInscripcion,
 } from "../../services/inscripcionService";
 
+const extraerDatos = (respuesta, mensajePredeterminado) => {
+  if (respuesta?.exito === false) {
+    throw new Error(respuesta.mensaje || mensajePredeterminado);
+  }
+
+  return respuesta?.datos;
+};
+
 function MisInscripciones() {
   const [inscripciones, setInscripciones] = useState([]);
   const [cargando, setCargando] = useState(true);
@@ -41,7 +49,12 @@ function MisInscripciones() {
       setCargando(true);
       setError("");
 
-      const datos = await obtenerMisInscripciones();
+      const respuesta = await obtenerMisInscripciones();
+
+      const datos = extraerDatos(
+        respuesta,
+        "No fue posible cargar tus inscripciones."
+      );
 
       if (!Array.isArray(datos)) {
         throw new Error("La respuesta de inscripciones no es válida.");
@@ -53,6 +66,7 @@ function MisInscripciones() {
 
       setError(
         err.response?.data?.mensaje ||
+          err.message ||
           "No fue posible cargar tus inscripciones."
       );
     } finally {
@@ -74,14 +88,24 @@ function MisInscripciones() {
     try {
       setCargandoCompaneros(true);
 
-      const datos = await obtenerCompaneros(inscripcion.materiaId);
+      const respuesta = await obtenerCompaneros(inscripcion.materiaId);
 
-      setCompaneros(Array.isArray(datos) ? datos : []);
+      const datos = extraerDatos(
+        respuesta,
+        "No fue posible consultar los compañeros de esta materia."
+      );
+
+      if (!Array.isArray(datos)) {
+        throw new Error("La respuesta de compañeros no es válida.");
+      }
+
+      setCompaneros(datos);
     } catch (err) {
       console.error("Error al consultar compañeros:", err);
 
       setErrorCompaneros(
         err.response?.data?.mensaje ||
+          err.message ||
           "No fue posible consultar los compañeros de esta materia."
       );
     } finally {
@@ -113,7 +137,13 @@ function MisInscripciones() {
       setProcesando(true);
       setResultado(null);
 
-      await cancelarInscripcion(id);
+      const respuesta = await cancelarInscripcion(id);
+
+      if (respuesta?.exito === false) {
+        throw new Error(
+          respuesta.mensaje || "No fue posible cancelar la inscripción."
+        );
+      }
 
       setInscripciones((actuales) =>
         actuales.filter((item) => item.inscripcionId !== id)
@@ -122,7 +152,9 @@ function MisInscripciones() {
       setResultado({
         tipo: "exito",
         titulo: "Inscripción cancelada",
-        mensaje: `Tu inscripción en ${nombreMateria} fue cancelada correctamente.`,
+        mensaje:
+          respuesta?.mensaje ||
+          `Tu inscripción en ${nombreMateria} fue cancelada correctamente.`,
       });
 
       setModal("resultado");
@@ -134,6 +166,7 @@ function MisInscripciones() {
         titulo: "No fue posible cancelar",
         mensaje:
           err.response?.data?.mensaje ||
+          err.message ||
           "No se pudo cancelar la inscripción. Inténtalo nuevamente.",
       });
 

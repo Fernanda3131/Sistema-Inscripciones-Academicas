@@ -6,13 +6,19 @@ import { GraduationCap, Mail, Lock } from "lucide-react";
 import { iniciarSesion } from "../../services/authService";
 import { useAuth } from "../../context/AuthContext";
 
+const RUTAS_POR_ROL = {
+  Estudiante: "/estudiante",
+  Profesor: "/profesor/materias",
+  Administrador: "/admin/dashboard",
+};
+
 function Login() {
   const navigate = useNavigate();
   const { iniciarSesion: guardarSesion } = useAuth();
 
   const [formulario, setFormulario] = useState({
     correo: "",
-    contrasena: ""
+    contrasena: "",
   });
 
   const [error, setError] = useState("");
@@ -23,7 +29,7 @@ function Login() {
 
     setFormulario((actual) => ({
       ...actual,
-      [name]: value
+      [name]: value,
     }));
   };
 
@@ -41,12 +47,19 @@ function Login() {
 
       const respuesta = await iniciarSesion({
         correo: formulario.correo.trim(),
-        contrasena: formulario.contrasena
+        contrasena: formulario.contrasena,
       });
 
-      const usuario = respuesta.datos;
+      // Rechazar únicamente respuestas que indiquen un fallo.
+      if (respuesta?.exito === false) {
+        throw new Error(
+          respuesta.mensaje || "No fue posible iniciar sesión."
+        );
+      }
 
-      // Validar que la respuesta esté completa.
+      const usuario = respuesta?.datos;
+
+      // Validar los datos recibidos del backend.
       if (
         !usuario?.token ||
         !usuario?.rol ||
@@ -56,20 +69,14 @@ function Login() {
         throw new Error("La respuesta del servidor está incompleta.");
       }
 
-      // Validar el rol antes de guardar la sesión.
-      const rutasPorRol = {
-        Estudiante: "/estudiante",
-        Profesor: "/profesor",
-        Administrador: "/administrador"
-      };
-
-      const rutaDestino = rutasPorRol[usuario.rol];
+      // Identificar la ruta correspondiente al rol.
+      const rutaDestino = RUTAS_POR_ROL[usuario.rol];
 
       if (!rutaDestino) {
         throw new Error("El usuario tiene un rol no reconocido.");
       }
 
-      // Guardar sesión únicamente después de validar los datos.
+      // Guardar la sesión.
       guardarSesion(usuario);
 
       // Redireccionar según el rol.
@@ -83,7 +90,6 @@ function Login() {
         err.message ||
         "No fue posible iniciar sesión."
       );
-
     } finally {
       setCargando(false);
     }
@@ -92,7 +98,6 @@ function Login() {
   return (
     <div className="login-page">
       <div className="login-card">
-
         <div className="login-brand">
           <div className="login-logo">
             <GraduationCap size={30} />
@@ -171,7 +176,6 @@ function Login() {
             Regístrate
           </button>
         </div>
-
       </div>
     </div>
   );

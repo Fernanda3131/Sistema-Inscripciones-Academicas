@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Security.Claims;
+using SistemaInscripciones.API.Common.DTOs;
 using SistemaInscripciones.API.Modules.Estudiantes.DTOs;
 using SistemaInscripciones.API.Modules.Estudiantes.Services;
 
@@ -29,10 +30,10 @@ public class EstudiantesController : ControllerBase
 
         if (!int.TryParse(identificador, out int usuarioId))
         {
-            return Unauthorized(new
-            {
-                mensaje = "No se pudo identificar al usuario."
-            });
+            return Unauthorized(new ApiResponse<object>(
+                false,
+                "No se pudo identificar al usuario."
+            ));
         }
 
         var perfil = await _estudianteService
@@ -40,13 +41,17 @@ public class EstudiantesController : ControllerBase
 
         if (perfil is null)
         {
-            return NotFound(new
-            {
-                mensaje = "No se encontró el perfil del estudiante."
-            });
+            return NotFound(new ApiResponse<object>(
+                false,
+                "No se encontró el perfil del estudiante."
+            ));
         }
 
-        return Ok(perfil);
+        return Ok(new ApiResponse<EstudiantePerfilResponse>(
+            true,
+            "Perfil consultado correctamente.",
+            perfil
+        ));
     }
 
     // Actualizar los datos personales y la fotografía.
@@ -61,10 +66,10 @@ public class EstudiantesController : ControllerBase
 
         if (!int.TryParse(identificador, out int usuarioId))
         {
-            return Unauthorized(new
-            {
-                mensaje = "No se pudo identificar al usuario."
-            });
+            return Unauthorized(new ApiResponse<object>(
+                false,
+                "No se pudo identificar al usuario."
+            ));
         }
 
         try
@@ -74,31 +79,31 @@ public class EstudiantesController : ControllerBase
 
             if (perfil is null)
             {
-                return NotFound(new
-                {
-                    mensaje = "No se encontró el perfil del estudiante."
-                });
+                return NotFound(new ApiResponse<object>(
+                    false,
+                    "No se encontró el perfil del estudiante."
+                ));
             }
 
-            return Ok(new
-            {
-                mensaje = "Perfil actualizado correctamente.",
-                datos = perfil
-            });
+            return Ok(new ApiResponse<EstudiantePerfilResponse>(
+                true,
+                "Perfil actualizado correctamente.",
+                perfil
+            ));
         }
         catch (ArgumentException ex)
         {
-            return BadRequest(new
-            {
-                mensaje = ex.Message
-            });
+            return BadRequest(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
         catch (InvalidOperationException ex)
         {
-            return Conflict(new
-            {
-                mensaje = ex.Message
-            });
+            return Conflict(new ApiResponse<object>(
+                false,
+                ex.Message
+            ));
         }
     }
 
@@ -115,18 +120,18 @@ public class EstudiantesController : ControllerBase
 
         if (!int.TryParse(identificador, out int usuarioId))
         {
-            return Unauthorized(new
-            {
-                mensaje = "No se pudo identificar al usuario."
-            });
+            return Unauthorized(new ApiResponse<object>(
+                false,
+                "No se pudo identificar al usuario."
+            ));
         }
 
         if (pagina < 1 || tamanoPagina < 1 || tamanoPagina > 50)
         {
-            return BadRequest(new
-            {
-                mensaje = "La página debe ser mayor que cero y el tamaño de página debe estar entre 1 y 50."
-            });
+            return BadRequest(new ApiResponse<object>(
+                false,
+                "La página debe ser mayor que cero y el tamaño de página debe estar entre 1 y 50."
+            ));
         }
 
         var resultado = await _estudianteService
@@ -136,6 +141,10 @@ public class EstudiantesController : ControllerBase
                 tamanoPagina,
                 busqueda);
 
-        return Ok(resultado);
+        return Ok(new ApiResponse<object>(
+            true,
+            "Directorio de estudiantes consultado correctamente.",
+            resultado
+        ));
     }
 }
