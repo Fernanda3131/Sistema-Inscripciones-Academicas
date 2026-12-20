@@ -1,0 +1,131 @@
+/* =========================================
+   BLOQUES EXTRA DE MODALES (MATERIAS)
+========================================= */
+
+.modal-materia-info {
+  margin: 0 0 18px;
+  padding: 16px 18px;
+  background: var(--surface-subtle, #f8fafc);
+  border: 1px solid var(--border-subtle, #e2e8f0);
+  border-left: 4px solid var(--accent, #2563eb);
+  border-radius: var(--radius-md, 12px);
+}
+
+.modal-materia-info h3 {
+  margin: 0 0 6px;
+  color: var(--text-primary, #1e293b);
+  font-size: 1rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.modal-materia-info p {
+  margin: 4px 0 0;
+  color: var(--text-muted, #475569);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.modal-pregunta {
+  margin: 0 0 20px;
+  color: var(--text-secondary, #334155);
+  font-size: 0.9rem;
+  font-weight: 500;
+  line-height: 1.55;
+}
+
+/* Variantes de ícono para resultados y alertas */
+
+.modal-icono-exito {
+  color: #15803d;
+  background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  border-color: rgba(21, 128, 61, 0.2);
+}
+
+.modal-icono-error {
+  color: var(--danger, #dc2626);
+  background: linear-gradient(135deg, var(--danger-soft, #fef2f2) 0%, #fee2e2 100%);
+  border-color: rgba(220, 38, 38, 0.2);
+}
+
+/* Botón principal del modal */
+
+.btn-modal-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 20px;
+  color: #ffffff;
+  background: var(--accent, #2563eb);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1.2;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.14s ease;
+}
+
+.btn-modal-principal:hover:not(:disabled) {
+  background: var(--accent-hover, #1d4ed8);
+}
+
+.btn-modal-principal:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-modal-principal:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .btn-modal-principal {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-modal-principal {
+    transition: none;
+  }
+}
+
+.btn-modal-peligro {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 9px 18px;
+  color: #ffffff;
+  background: var(--danger, #dc2626);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 8px);
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.14s ease;
+}
+
+.btn-modal-peligro:hover:not(:disabled) {
+  background: var(--danger-hover, #b91c1c);
+}
+
+.btn-modal-peligro:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-modal-peligro:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

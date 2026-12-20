@@ -22,6 +22,8 @@ import {
   cancelarInscripcion,
 } from "../../services/inscripcionService";
 
+import "../../styles/modal.css";
+
 // Configuración de imágenes del backend.
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:5143/api";

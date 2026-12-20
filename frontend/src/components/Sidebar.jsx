@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 
 import { useAuth } from "../context/AuthContext";
+import "../styles/sidebar.css";
 
 const menusPorRol = {
   Estudiante: [
