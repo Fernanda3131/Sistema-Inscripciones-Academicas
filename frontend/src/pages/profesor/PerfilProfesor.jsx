@@ -27,10 +27,7 @@ const TAMANO_MAXIMO_FOTO = 5 * 1024 * 1024;
 
 const EXTENSIONES_PERMITIDAS = [".jpg", ".jpeg", ".png"];
 
-const TIPOS_PERMITIDOS = [
-  "image/jpeg",
-  "image/png",
-];
+const TIPOS_PERMITIDOS = ["image/jpeg", "image/png"];
 
 const FORMULARIO_INICIAL = {
   documento: "",
@@ -87,12 +84,23 @@ function PerfilProfesor() {
     };
   }, [formulario.foto]);
 
+  const extraerDatosRespuesta = (respuesta) => {
+    return respuesta?.datos ?? respuesta;
+  };
+
   const cargarPerfil = async () => {
     try {
       setCargando(true);
       setError("");
 
-      const datos = await obtenerMiPerfil();
+      const respuesta = await obtenerMiPerfil();
+      const datos = extraerDatosRespuesta(respuesta);
+
+      if (!datos || !datos.profesorId) {
+        throw new Error(
+          "La información del perfil no tiene un formato válido.",
+        );
+      }
 
       setPerfil(datos);
 
@@ -109,7 +117,8 @@ function PerfilProfesor() {
 
       setError(
         err.response?.data?.mensaje ||
-          "No fue posible cargar tu perfil."
+          err.message ||
+          "No fue posible cargar tu perfil.",
       );
     } finally {
       setCargando(false);
@@ -146,10 +155,7 @@ function PerfilProfesor() {
       return;
     }
 
-    if (
-      archivo.type &&
-      !TIPOS_PERMITIDOS.includes(archivo.type)
-    ) {
+    if (archivo.type && !TIPOS_PERMITIDOS.includes(archivo.type)) {
       setError("El formato de la fotografía no es válido.");
       e.target.value = "";
       return;
@@ -220,8 +226,7 @@ function PerfilProfesor() {
         nombres: formulario.nombres.trim(),
         apellidos: formulario.apellidos.trim(),
         correo: formulario.correo.trim(),
-        descripcionPerfil:
-          formulario.descripcionPerfil.trim() || null,
+        descripcionPerfil: formulario.descripcionPerfil.trim() || null,
         foto: formulario.foto,
       });
 
@@ -232,8 +237,7 @@ function PerfilProfesor() {
         nombres: datosActualizados.nombres || "",
         apellidos: datosActualizados.apellidos || "",
         correo: datosActualizados.correo || "",
-        descripcionPerfil:
-          datosActualizados.descripcionPerfil || "",
+        descripcionPerfil: datosActualizados.descripcionPerfil || "",
         foto: null,
       });
 
@@ -247,8 +251,7 @@ function PerfilProfesor() {
       console.error("Error al actualizar el perfil:", err);
 
       setError(
-        err.response?.data?.mensaje ||
-          "No fue posible actualizar tu perfil."
+        err.response?.data?.mensaje || "No fue posible actualizar tu perfil.",
       );
     } finally {
       setGuardando(false);
@@ -289,9 +292,7 @@ function PerfilProfesor() {
         <div className="section-heading">
           <div>
             <h2>Mi perfil</h2>
-            <p>
-              Consulta y administra tu información personal y profesional.
-            </p>
+            <p>Consulta y administra tu información personal y profesional.</p>
           </div>
         </div>
 
@@ -336,10 +337,7 @@ function PerfilProfesor() {
             <div className="perfil-fotografia">
               <div className="perfil-avatar">
                 {fotoMostrar ? (
-                  <img
-                    src={fotoMostrar}
-                    alt="Fotografía de perfil"
-                  />
+                  <img src={fotoMostrar} alt="Fotografía de perfil" />
                 ) : (
                   <UserRound size={48} />
                 )}
@@ -368,10 +366,7 @@ function PerfilProfesor() {
                       hidden
                     />
 
-                    <label
-                      htmlFor="foto"
-                      className="perfil-btn-foto"
-                    >
+                    <label htmlFor="foto" className="perfil-btn-foto">
                       <Camera size={16} />
                       Cambiar fotografía
                     </label>
@@ -388,9 +383,7 @@ function PerfilProfesor() {
 
             <div className="perfil-form-grid">
               <div className="perfil-campo">
-                <label htmlFor="documento">
-                  Número de documento
-                </label>
+                <label htmlFor="documento">Número de documento</label>
 
                 <div className="perfil-input-contenedor">
                   <IdCard size={18} />
@@ -409,9 +402,7 @@ function PerfilProfesor() {
               </div>
 
               <div className="perfil-campo">
-                <label htmlFor="correo">
-                  Correo electrónico
-                </label>
+                <label htmlFor="correo">Correo electrónico</label>
 
                 <div className="perfil-input-contenedor">
                   <Mail size={18} />
@@ -498,8 +489,8 @@ function PerfilProfesor() {
                 </div>
 
                 <p className="perfil-descripcion-ayuda">
-                  Comparte información sobre tu trayectoria y experiencia
-                  para que los estudiantes conozcan tu perfil profesional.
+                  Comparte información sobre tu trayectoria y experiencia para
+                  que los estudiantes conozcan tu perfil profesional.
                 </p>
               </div>
             </div>
@@ -522,10 +513,7 @@ function PerfilProfesor() {
                 >
                   {guardando ? (
                     <>
-                      <LoaderCircle
-                        size={17}
-                        className="perfil-spinner"
-                      />
+                      <LoaderCircle size={17} className="perfil-spinner" />
                       Guardando...
                     </>
                   ) : (

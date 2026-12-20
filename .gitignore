@@ -5,6 +5,8 @@
 *.suo
 *.userosscache
 *.sln.docstates
+/GenerarHashAdmin/
+/wwwroot/
 
 # --- .NET / C# ---
 **/bin/

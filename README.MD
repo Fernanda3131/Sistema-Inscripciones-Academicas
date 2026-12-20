@@ -1,260 +1,434 @@
-# Sistema de Inscripciones
+# DOCUMENTACIÓN TÉCNICA
+## Sistema de Inscripciones
 
-Sistema web para la gestión de estudiantes, profesores, materias e inscripciones académicas. El proyecto se desarrolla como parte de una prueba técnica Full Stack utilizando .NET 10, React y SQL Server.
+**Versión:** 1.0  
+**Fecha:** 20 de diciembre de 2026  
+**Tipo de documento:** Documentación técnica de software
 
-## Tecnologías
+---
 
-### Backend
-- .NET 10
-- ASP.NET Core Web API
-- Entity Framework Core 10
-- SQL Server
-- Swagger / OpenAPI
-- C#
+# 1. Introducción
 
-### Frontend
-- React
-- JavaScript
+El Sistema de Inscripciones es una aplicación web desarrollada para gestionar los procesos académicos relacionados con estudiantes, profesores, materias e inscripciones.
 
-### Base de datos
-- Microsoft SQL Server
-- SQL Server Management Studio (SSMS)
+La aplicación permite administrar la información académica desde diferentes perfiles de usuario, aplicando controles de acceso según el rol asignado.
 
-## Arquitectura
+La solución utiliza una arquitectura cliente-servidor, en la que el frontend se comunica con una API REST desarrollada en .NET. La información se almacena en una base de datos SQL Server.
 
-El backend utiliza una arquitectura de monolito modular. Los módulos agrupan las funcionalidades relacionadas con cada área del sistema, manteniendo una separación de responsabilidades sin introducir complejidad innecesaria.
+# 2. Arquitectura tecnológica
 
-Estructura actual del backend:
+La aplicación está organizada en tres componentes principales:
 
-```text
-SistemaInscripciones.API/
-│
-├── Modules/
-│   ├── Autenticacion/
-│   │   ├── DTOs/
-│   │   │   ├── RegistroEstudianteRequest.cs
-│   │   │   ├── LoginRequest.cs
-│   │   │   └── RegistroEstudianteResponse.cs
-│   │   │
-│   │   ├── Services/
-│   │   │   ├── IAutenticacionService.cs
-│   │   │   └── AutenticacionService.cs
-│   │   │
-│   │   └── AutenticacionController.cs
-│   │
-│   ├── Usuarios/
-│   ├── Estudiantes/
-│   ├── Profesores/
-│   ├── Materias/
-│   └── Inscripciones/
-│
-├── Data/
-│   ├── Configurations/
-│   └── ApplicationDbContext.cs
-│
-├── Middleware/
-├── Shared/
-├── Program.cs
-└── appsettings.json
-```
+| Componente | Tecnología | Responsabilidad |
+|---|---|---|
+| Frontend | React 19, Vite 8 y JavaScript | Interfaz, navegación, formularios y consumo de API. |
+| Backend | ASP.NET Core .NET 10 | Lógica de negocio, validaciones, autenticación y endpoints. |
+| Base de datos | SQL Server | Persistencia de usuarios, estudiantes, profesores, materias e inscripciones. |
 
-La estructura se irá ampliando a medida que se implementen los demás módulos.
+## 2.1. Arquitectura general
 
-## Base de datos
+El sistema sigue un modelo de comunicación cliente-servidor:
 
-Nombre: `SistemaInscripciones`
+1. El usuario interactúa con la interfaz desarrollada en React.
+2. Los componentes solicitan operaciones a los servicios del frontend.
+3. Los servicios utilizan Axios para enviar solicitudes HTTP.
+4. El backend recibe las solicitudes mediante los controladores de la API.
+5. Los controladores ejecutan las operaciones correspondientes mediante la lógica de negocio y el acceso a datos.
+6. El backend consulta o modifica la información almacenada en SQL Server.
+7. La API devuelve una respuesta al frontend.
+8. React actualiza la interfaz con la información recibida.
 
-La base de datos se creó directamente en SQL Server. Entity Framework Core se utiliza para consultar y persistir información mediante entidades y configuraciones, mapeadas a las tablas existentes.
+## 2.2. Representación del flujo
 
-### Tablas
+Usuario → React → Servicios del frontend → Axios → API REST (.NET) → Lógica de negocio → SQL Server.
 
-| Tabla | Descripción |
+La respuesta sigue el recorrido inverso hasta actualizar la interfaz.
+
+# 3. Estructura general del proyecto
+
+## 3.1. Frontend
+
+El frontend está organizado por responsabilidades:
+
+- **components:** componentes reutilizables de interfaz.
+- **layouts:** estructuras generales de las páginas.
+- **pages:** páginas y módulos correspondientes a cada rol.
+- **services:** funciones encargadas de consumir los endpoints.
+- **context:** administración del estado global de autenticación.
+- **styles:** hojas de estilos de la aplicación.
+- **test:** pruebas automatizadas del frontend.
+
+### Servicios principales
+
+| Servicio | Responsabilidad |
 |---|---|
-| Roles | Almacena los roles del sistema. |
-| Usuarios | Almacena credenciales y datos de acceso. |
-| Estudiantes | Contiene la información académica de los estudiantes. |
-| Profesores | Contiene la información de los profesores. |
-| Materias | Almacena las materias disponibles y su profesor asignado. |
-| Inscripciones | Registra las materias inscritas por cada estudiante. |
+| api.js | Configuración de Axios y envío de solicitudes HTTP. |
+| authService.js | Inicio de sesión y registro de estudiantes. |
+| administradorServices.js | Operaciones administrativas sobre estudiantes, profesores y materias. |
+| materiaService.js | Consulta de materias. |
+| inscripcionService.js | Inscripciones, consultas, compañeros y cancelaciones. |
+| perfilService.js | Consulta y actualización del perfil del estudiante. |
+| profesorService.js | Consulta de materias, estudiantes inscritos y perfil del profesor. |
 
-### Roles iniciales
+## 3.2. Backend
 
-- Administrador
-- Profesor
-- Estudiante
+El backend está desarrollado con ASP.NET Core y organiza sus responsabilidades mediante controladores, DTO, servicios y componentes comunes.
 
-Cada usuario tiene un único rol asociado mediante `RolId`.
+Controladores identificados:
 
-### Relaciones principales
+- MateriasController.
+- InscripcionesController.
+- EstudiantesController.
+- ProfesoresController.
+- AdministracionEstudiantesController.
+- AutenticacionController.
 
-- Un rol puede estar asociado a varios usuarios.
-- Un usuario puede tener un perfil de estudiante.
-- Un usuario puede tener un perfil de profesor.
-- Un profesor puede impartir varias materias.
-- Un estudiante puede tener varias inscripciones.
-- Una materia puede estar inscrita por varios estudiantes.
+También cuenta con componentes comunes para respuestas de la API y manejo global de excepciones.
 
-## Reglas de negocio
+## 3.3. Base de datos
 
-1. El sistema dispone de 10 materias.
-2. Cada materia tiene un valor de 3 créditos.
-3. Cada estudiante puede inscribir máximo 3 materias.
-4. Un estudiante no puede superar los 9 créditos.
-5. Cada profesor imparte 2 materias.
-6. Un estudiante no puede inscribir dos materias impartidas por el mismo profesor.
-7. Los estudiantes pueden consultar los nombres de sus compañeros en cada materia compartida.
-8. La validación de las reglas de inscripción debe realizarse en el backend.
+SQL Server es el motor de persistencia del sistema.
 
-## Funcionalidades y avance
+Almacena la información relacionada con:
 
-### Implementado
+- Usuarios y credenciales de acceso.
+- Estudiantes.
+- Profesores.
+- Materias.
+- Inscripciones.
 
-- Creación de la base de datos en SQL Server.
-- Creación de las tablas y relaciones.
-- Entidades del dominio.
-- Configuraciones de Entity Framework Core.
-- Configuración de `ApplicationDbContext`.
-- Conexión del backend con SQL Server.
-- Documentación automática de endpoints mediante Swagger.
-- Registro de estudiantes.
-- Validación inicial de correo y documento duplicados.
-- Hash de contraseñas mediante `PasswordHasher`.
-- Creación transaccional del usuario y su perfil de estudiante.
-- Prueba exitosa del registro desde Swagger y verificación de los datos en SQL Server.
+Las operaciones sobre estos datos son gestionadas desde el backend.
 
-### En desarrollo
+# 4. Flujo general de la aplicación
 
-- Manejo diferenciado de errores de registro.
-- Inicio de sesión.
-- Autenticación mediante JWT.
-- Gestión de usuarios y roles.
-- Gestión de profesores.
-- Gestión de materias.
-- Inscripción y cancelación de materias.
-- Consulta de compañeros por materia.
-- Validaciones completas de las reglas de negocio.
+## 4.1. Inicio de sesión
 
-## Endpoint implementado
+1. El usuario accede a la página de inicio de sesión.
+2. Ingresa su correo electrónico y contraseña.
+3. React envía las credenciales al servicio de autenticación.
+4. El backend valida las credenciales.
+5. Si son correctas, devuelve la información del usuario y un token JWT.
+6. El frontend almacena los datos de autenticación en sessionStorage.
+7. El sistema identifica el rol y redirige al usuario a su módulo correspondiente.
 
-### Registro de estudiantes
+Los datos de sesión administrados por AuthContext son:
 
-**Método:** `POST`
+- Token.
+- Rol.
+- Identificador del usuario.
+- Correo electrónico.
 
-**Ruta:**
+## 4.2. Control de acceso
 
-```http
-/api/Autenticacion/registro-estudiante
-```
+La navegación está protegida mediante rutas privadas y validación del rol.
 
-**Ejemplo de solicitud:**
+Los roles implementados son:
+
+| Rol | Acceso |
+|---|---|
+| Administrador | Gestión administrativa de estudiantes, profesores y materias. |
+| Profesor | Consulta de materias asignadas, estudiantes inscritos y edición del perfil propio. |
+| Estudiante | Consulta de materias, inscripciones, compañeros, directorio y edición del perfil propio. |
+
+El control de acceso debe aplicarse tanto en el frontend como en el backend. Ocultar una opción de navegación no sustituye la autorización del endpoint.
+
+## 4.3. Flujo del administrador
+
+El administrador puede:
+
+1. Consultar el panel principal.
+2. Consultar y administrar estudiantes.
+3. Registrar y administrar profesores.
+4. Consultar, crear, editar y eliminar materias.
+5. Consultar información de los registros disponibles en los módulos administrativos.
+
+La edición de materias, incluida su descripción, es exclusiva del administrador.
+
+## 4.4. Flujo del profesor
+
+El profesor puede:
+
+1. Iniciar sesión.
+2. Consultar sus materias asignadas.
+3. Consultar la información de una materia.
+4. Consultar los estudiantes inscritos en sus materias.
+5. Consultar y actualizar su perfil personal.
+
+El profesor no tiene permisos para crear, editar o eliminar materias ni para administrar las inscripciones de los estudiantes.
+
+## 4.5. Flujo del estudiante
+
+El estudiante puede:
+
+1. Registrarse e iniciar sesión.
+2. Consultar las materias disponibles.
+3. Inscribirse en una materia.
+4. Consultar sus inscripciones.
+5. Consultar compañeros de una materia.
+6. Cancelar una inscripción.
+7. Consultar el directorio de estudiantes.
+8. Actualizar su perfil personal.
+
+## 4.6. Cierre de sesión
+
+Al cerrar sesión:
+
+1. Se eliminan los datos de autenticación almacenados en sessionStorage.
+2. Se limpia el estado global de autenticación.
+3. El usuario es redirigido a la pantalla de inicio de sesión.
+
+# 5. Comunicación entre frontend y backend
+
+## 5.1. Configuración de Axios
+
+El frontend utiliza Axios para centralizar las solicitudes HTTP.
+
+La dirección base de la API se obtiene de la variable de entorno:
+
+`VITE_API_URL`
+
+Si no se encuentra configurada, se utiliza la dirección local:
+
+`http://localhost:5143/api`
+
+## 5.2. Interceptor de autenticación
+
+El interceptor de Axios obtiene el token JWT almacenado en sessionStorage y lo agrega a las solicitudes que requieren autenticación mediante el encabezado:
+
+`Authorization: Bearer {token}`
+
+Esto permite que el backend identifique al usuario que realiza cada operación.
+
+## 5.3. Formato de respuesta
+
+El backend utiliza el DTO genérico ApiResponse para estandarizar las respuestas:
 
 ```json
 {
-  "correo": "estudiante1@prueba.com",
-  "contrasena": "Prueba123!",
-  "documento": "100000001",
-  "nombres": "Laura",
-  "apellidos": "Martinez"
+  "exito": true,
+  "mensaje": "Operación realizada correctamente.",
+  "datos": {}
 }
 ```
 
-**Respuesta esperada:**
+Los campos representan:
 
-Código HTTP: `201 Created`
-
-La respuesta contiene los datos del usuario y del estudiante registrado, junto con el rol asignado.
-
-**Códigos de respuesta contemplados:**
-
-| Código | Descripción |
+| Campo | Descripción |
 |---|---|
-| 201 | Estudiante registrado correctamente. |
-| 400 | Solicitud inválida o datos incompletos. |
-| 409 | Correo o documento duplicado. |
+| exito | Indica si la operación fue exitosa. |
+| mensaje | Describe el resultado de la operación. |
+| datos | Contiene la información devuelta por el endpoint. |
 
-## Configuración del entorno
+Algunos endpoints pueden devolver colecciones directamente o tener respuestas con estructuras diferentes. El frontend debe interpretar el formato real de cada operación.
 
-### Requisitos previos
+## 5.4. Manejo de errores
 
-- .NET SDK 10.
-- SQL Server.
-- SQL Server Management Studio.
-- Node.js y npm.
-- Visual Studio o Visual Studio Code.
-- Git.
+El backend cuenta con un middleware global para manejar excepciones.
 
-### Configurar la conexión a SQL Server
+Se contemplan las siguientes correspondencias:
 
-El proyecto utiliza Windows Authentication.
+| Excepción | Código HTTP |
+|---|---:|
+| ArgumentException | 400 |
+| KeyNotFoundException | 404 |
+| UnauthorizedAccessException | 403 |
+| InvalidOperationException | 409 |
+| Otras excepciones | 500 |
 
-Para configurar la cadena de conexión mediante User Secrets, ejecutar desde la carpeta del proyecto API:
+Además, los controladores pueden utilizar las validaciones automáticas de ASP.NET Core mediante `[ApiController]`.
 
-```powershell
-dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Server=localhost;Database=SistemaInscripciones;Integrated Security=True;Encrypt=True;TrustServerCertificate=True;"
+# 6. Documentación de endpoints
+
+Los endpoints se agrupan según el módulo funcional al que pertenecen.
+
+La dirección base es:
+
+`http://localhost:5143/api`
+
+Los siguientes endpoints están identificados en los servicios del frontend revisados durante el desarrollo.
+
+## 6.1. Autenticación
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| POST | /Autenticacion | Inicio de sesión y validación de credenciales. |
+| POST | /Autenticacion/registro-estudiante | Registro de estudiantes. |
+
+**Nota:** Las rutas y los métodos deben contrastarse con los atributos `[HttpPost]` del controlador AutenticacionController antes de considerar esta tabla definitiva.
+
+## 6.2. Materias
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | /Materias | Consulta de materias disponibles. |
+| GET | /Materias/{materiaId} | Consulta de una materia por identificador. |
+| GET | /Materias/mis-materias | Consulta de las materias asignadas al profesor autenticado. |
+
+Las operaciones administrativas de creación, actualización y eliminación de materias se encuentran en el módulo de administración. Sus rutas y verbos HTTP deben documentarse directamente desde MateriasController y administradorServices.js.
+
+## 6.3. Inscripciones
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | /Inscripciones/mis-inscripciones | Consulta las inscripciones del estudiante autenticado. |
+| POST | /Inscripciones | Registra una inscripción. |
+| GET | /Inscripciones/{materiaId}/companeros | Consulta los compañeros inscritos en una materia. |
+| DELETE | /Inscripciones/{inscripcionId} | Cancela una inscripción. |
+| GET | /Inscripciones/materia/{materiaId}/estudiantes | Consulta los estudiantes inscritos en una materia para el profesor. |
+
+### Ejemplo: crear una inscripción
+
+**Solicitud:**
+
+```http
+POST /api/Inscripciones
+Authorization: Bearer {token}
+Content-Type: application/json
 ```
 
-La cadena de conexión se mantiene fuera del repositorio para evitar exponer información sensible.
+**Cuerpo:**
 
-### Restaurar dependencias
-
-```powershell
-dotnet restore
+```json
+{
+  "materiaId": 5
+}
 ```
 
-### Compilar el backend
+El identificador corresponde a la materia en la que el estudiante desea inscribirse.
 
-```powershell
-dotnet build
+## 6.4. Estudiantes
+
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | /Estudiantes | Consulta el directorio de estudiantes. |
+| GET | /Estudiantes/mi-perfil | Consulta el perfil del estudiante autenticado. |
+| PUT | /Estudiantes/mi-perfil | Actualiza la información del perfil del estudiante. |
+
+El directorio admite parámetros de consulta:
+
+- `pagina`: número de página.
+- `tamanoPagina`: cantidad de registros por página.
+- `busqueda`: texto utilizado para filtrar los resultados.
+
+### Ejemplo de consulta
+
+```http
+GET /api/Estudiantes?pagina=1&tamanoPagina=10&busqueda=Ana
 ```
 
-### Ejecutar el backend
+## 6.5. Profesores
 
-```powershell
-dotnet run
+| Método | Endpoint | Descripción |
+|---|---|---|
+| GET | /Profesores/mi-perfil | Consulta el perfil del profesor autenticado. |
+| PUT | /Profesores/mi-perfil | Actualiza el perfil del profesor autenticado. |
+
+El servicio del profesor también utiliza los endpoints de materias e inscripciones para consultar las materias asignadas y los estudiantes inscritos.
+
+## 6.6. Administración de estudiantes y profesores
+
+Los servicios administrativos contemplan operaciones para consultar, registrar, actualizar y cambiar el estado de las cuentas.
+
+Los endpoints exactos de estas operaciones deben extraerse de:
+
+- AdministracionEstudiantesController.
+- ProfesoresController.
+- administradorServices.js.
+
+No se incluyen rutas estimadas para evitar documentar operaciones que puedan no coincidir con la implementación actual.
+
+# 7. Seguridad
+
+El sistema incorpora mecanismos de seguridad para proteger las operaciones y los datos de los usuarios.
+
+## 7.1. Autenticación JWT
+
+El token JWT permite identificar al usuario autenticado y validar su acceso a los recursos protegidos.
+
+## 7.2. Autorización por roles
+
+Los permisos deben comprobarse en los controladores y endpoints del backend.
+
+Los roles determinan las operaciones permitidas para cada tipo de usuario.
+
+## 7.3. Protección de credenciales
+
+Las contraseñas deben gestionarse mediante mecanismos seguros de almacenamiento y validación en el backend.
+
+No deben almacenarse contraseñas en texto plano ni exponerse tokens en registros o mensajes de error.
+
+## 7.4. Manejo de sesión
+
+La sesión del frontend se mantiene mediante sessionStorage y se limpia al cerrar sesión.
+
+# 8. Pruebas de software
+
+El frontend cuenta con una configuración de pruebas automatizadas utilizando:
+
+- Vitest.
+- jsdom.
+- React Testing Library.
+- Jest DOM.
+- User Event.
+- Mock Service Worker (MSW).
+
+Se han desarrollado pruebas para los servicios de autenticación, materias, inscripciones, perfiles y profesores.
+
+**Estado de pruebas confirmado:** 17 pruebas ejecutadas correctamente en las suites iniciales de ejemplo, autenticación, materias e inscripciones.
+
+Las pruebas adicionales de perfil y profesor deben contabilizarse una vez ejecutadas y verificadas.
+
+Comandos disponibles:
+
+```bash
+npm run test
 ```
 
-### Acceder a Swagger
+Ejecuta las pruebas en modo interactivo.
 
-Una vez iniciado el proyecto, consultar la dirección local que aparece en la consola y agregar `/swagger`.
-
-Ejemplo:
-
-```text
-http://localhost:5143/swagger
+```bash
+npm run test:run
 ```
 
-El puerto puede variar según la configuración de ejecución.
+Ejecuta las pruebas una sola vez.
 
-## Seguridad
+```bash
+npm run test:coverage
+```
 
-El proyecto contempla las siguientes medidas:
+Ejecuta el comando configurado para cobertura, siempre que el proveedor de cobertura requerido esté instalado y configurado.
 
-- Almacenamiento de contraseñas mediante hashes, nunca en texto plano.
-- Validación de datos recibidos por la API.
-- Restricciones de unicidad en SQL Server.
-- Uso de transacciones para operaciones relacionadas.
-- Uso de inyección de dependencias.
-- Separación entre credenciales y perfiles académicos.
-- Configuración de secretos mediante User Secrets.
+# 9. Consideraciones para mantenimiento
 
-La autenticación JWT y la autorización por roles están pendientes de implementación.
+Para conservar la calidad del sistema se deben tener en cuenta las siguientes recomendaciones:
 
-## Próximas etapas
+1. Mantener separadas las responsabilidades del frontend y backend.
+2. Centralizar las solicitudes HTTP en los servicios correspondientes.
+3. Utilizar DTO para transportar información entre las capas.
+4. Validar los datos tanto en el frontend como en el backend.
+5. Aplicar autorización por roles en los endpoints.
+6. Evitar duplicar lógica de negocio.
+7. Mantener nombres descriptivos y responsabilidades pequeñas.
+8. Ejecutar las pruebas automatizadas después de modificar los servicios.
+9. No alterar funcionalidades existentes sin verificar sus dependencias.
+10. Mantener actualizada la documentación cuando se agreguen o modifiquen endpoints.
 
-1. Finalizar el manejo de errores del registro.
-2. Implementar el inicio de sesión.
-3. Configurar autenticación y autorización JWT.
-4. Desarrollar la gestión de profesores.
-5. Desarrollar la gestión de materias.
-6. Implementar el módulo de inscripciones.
-7. Aplicar las restricciones de créditos y profesores.
-8. Implementar la consulta de compañeros.
-9. Desarrollar la interfaz con React.
-10. Agregar pruebas unitarias y de integración.
-11. Documentar los endpoints y realizar pruebas completas.
+# 10. Información pendiente de completar
 
-## Estado del proyecto
+Para convertir este documento en una especificación técnica definitiva se deben verificar los siguientes elementos directamente en el código fuente:
 
-El proyecto se encuentra en desarrollo. La estructura inicial del backend, la conexión con SQL Server y el registro de estudiantes han sido implementados y probados.
+- Rutas y verbos HTTP exactos de AutenticacionController.
+- Rutas administrativas de estudiantes y profesores.
+- Rutas administrativas de creación, actualización y eliminación de materias.
+- DTO de solicitud y respuesta de cada endpoint.
+- Códigos HTTP reales de éxito y error.
+- Reglas de autorización aplicadas a cada operación.
+- Relaciones y restricciones de la base de datos.
+- Configuración real de CORS y publicación de archivos.
+- Diagrama de clases y modelo entidad-relación.
 
-Las funcionalidades restantes se desarrollarán progresivamente, manteniendo la separación de responsabilidades, las reglas de negocio y las buenas prácticas de desarrollo de software.
+La documentación debe reflejar el comportamiento implementado, no solamente el comportamiento esperado.
+
+---
+
+**Fin del documento.**
